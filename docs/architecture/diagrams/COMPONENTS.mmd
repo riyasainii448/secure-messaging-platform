@@ -1,0 +1,20 @@
+flowchart LR
+  subgraph Client[Next.js browser]
+    Auth[Auth forms/session] --> Work[Conversation workspace]
+    Work --> Thread[Message thread]
+    Work --> Dialogs[Group/settings dialog]
+    Work --> Socket[Realtime hook]
+    Thread --> Rest[Typed REST client]
+    Dialogs --> Rest
+  end
+  subgraph API[FastAPI]
+    Router[REST routes] --> Guard[Session/origin guard]
+    WS[WebSocket route] --> Guard
+    Guard --> Services[Business services]
+    Services --> Hub[Bounded queue hub]
+    Services --> ORM[SQLAlchemy session]
+  end
+  Rest -->|HTTP JSON| Router
+  Socket <-->|WS JSON| WS
+  Hub --> WS
+  ORM --> DB[(SQLite)]

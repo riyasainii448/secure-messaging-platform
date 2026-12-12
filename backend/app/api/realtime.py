@@ -2,6 +2,8 @@
 
 import asyncio
 import json
+from collections import deque
+from time import monotonic
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, WebSocket, WebSocketDisconnect
@@ -96,10 +98,11 @@ async def socket(ws: WebSocket, settings: AppSettings):
     connection = Connection(uid)
     await ws.accept()
     first = hub.add(connection)
-    receive = asyncio.create_task(ws.receive_text())
+    receive = asyncio.create_task(ws.receive())
     outgoing = asyncio.create_task(connection.queue.get())
     overflow = asyncio.create_task(connection.overflow.wait())
     typing: set[int] = set()
+    incoming_times: deque[float] = deque()
     try:
         async with factory() as db:
             await ws.send_json(
@@ -168,9 +171,22 @@ async def socket(ws: WebSocket, settings: AppSettings):
                         await asyncio.wait_for(ws.send_json(event), timeout=5)
                 if receive not in done:
                     continue
-                raw = receive.result()
-                receive = asyncio.create_task(ws.receive_text())
-                if len(raw) > 16000:
+                frame = receive.result()
+                if frame["type"] == "websocket.disconnect":
+                    break
+                receive = asyncio.create_task(ws.receive())
+                raw = frame.get("text")
+                if not isinstance(raw, str):
+                    await ws.close(code=1003)
+                    break
+                now = monotonic()
+                while incoming_times and now - incoming_times[0] >= 10:
+                    incoming_times.popleft()
+                if len(incoming_times) >= 120:
+                    await ws.close(code=1008)
+                    break
+                incoming_times.append(now)
+                if len(raw.encode("utf-8")) > 16000:
                     await ws.close(code=1009)
                     break
                 try:

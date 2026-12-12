@@ -1,0 +1,15 @@
+sequenceDiagram
+  participant C as Browser
+  participant A as Auth API
+  participant D as SQLite
+  C->>A: Register or login, fixed demo OTP
+  A->>A: Validate, rate limit, normalize
+  A->>D: Find/create user; rotate session hash
+  D-->>A: Commit
+  A-->>C: Profile and HttpOnly cookie
+  C->>A: GET /api/auth/me (cookie)
+  A->>D: Verify session hash, expiration, revocation
+  A-->>C: Profile or 401
+  C->>A: POST logout, trusted Origin
+  A->>D: Revoke session
+  A-->>C: Expire cookie

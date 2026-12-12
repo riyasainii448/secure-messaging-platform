@@ -24,7 +24,7 @@ Estimated implementation budget: 24 hours including 2 hours contingency.
 - [x] Public-source UI research, detailed specification, interface integration (3h)
 - [x] P1 reactions, dark mode and responsive refinement (2h)
 - [ ] Tests, approved CI and deployment preparation (3h)
-- [ ] Debug contingency (2h)
+- [x] Debug contingency: fixed bootstrap transaction boundary, WebSocket malformed frames and prior UI issues.
 
 ## Checkpoint
 GitHub milestone publishing is authorized via the Riya connection only; main is verified through the GitHub connector. Local .git is untouched. The read-only restriction applied at the start of the project.
@@ -141,3 +141,11 @@ Batch 1A created the scaffold. Batch 1B installed local dependencies and generat
 - Full Chrome 43/43 passed (18 live, 25 mocked/foundation) on final build. Two new live journeys cover multi-user reaction add/replace/remove/reload, profile persistence and live refresh, theme system switch and override, 320px mobile scroll and settings. Inspected 5 synthetic screenshots; corrected mobile latest-message positioning and dark timestamp contrast (6.10:1); final screenshot check passed.
 - Eighteen representative text/icon contrast pairs checked; lowest 4.95:1 light, 5.36:1 dark. Not a formal accessibility audit. Actual seed database remains unchanged. No new dependencies, workflows, deployment or account changes.
 - Next: Phase 8 final assignment reconciliation, release preparation and approved CI; actual deployment separately approved.
+
+### Phase 8 local release verification (2026-12-12)
+- Reconciled all four assignment pages and project instructions. Added unread filter, genuine in-app notification toasts, persisted last-seen display, and explicitly labeled coming-soon sections for privacy/notifications/calls/stories/linked devices. Appearance works.
+- Hardened WebSocket text/byte limit and per-connection event-volume bound; binary and oversized frames now close cleanly.
+- Startup bootstrap applies migrations and seeds only an empty DB; restart regression verifies edited existing profile/data unchanged. First bootstrap test exposed nested transaction; corrected and reran.
+- Local backend 164/164 passed; Ruff and pip check passed. Chrome 43/43 passed (18 live, 25 mocked/foundation); production build, lint and TypeScript passed.
+- Prepared Dockerfiles, persistent-volume Compose stack, Caddy same-origin gateway, CI workflow, local container smoke script, deployment environment example, full traceability and eight editable diagram sources plus interview guide. YAML structural checks passed; Docker not installed locally. No public deployment or spending.
+- GitHub Actions configuration is approved; hosted CI status requires separate actual evidence. Hosted demo URL remains the final submission gate (Phase 9).

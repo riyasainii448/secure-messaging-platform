@@ -1,0 +1,13 @@
+stateDiagram-v2
+  [*] --> Connecting
+  Connecting --> Authenticated: Allowed origin + valid session
+  Connecting --> Reconnecting: Failure
+  Authenticated --> Live: connection.ready and presence
+  Live --> Live: scoped events; session revalidated
+  Live --> Reconnecting: disconnect or overflow
+  Reconnecting --> Connecting: bounded exponential backoff
+  Live --> Closed: logout or expired session
+  Closed --> [*]
+  note right of Live
+    Reconcile history and pending delivery on ready
+  end note

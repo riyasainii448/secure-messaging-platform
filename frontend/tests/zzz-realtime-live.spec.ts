@@ -26,7 +26,15 @@ test.describe("real-time messaging with isolated database",()=>{
       const bob=await context.newPage();await login(bob,"bob");
       await expect(page.getByText("Online",{exact:true})).toBeVisible();
       const body="Realtime delivery before read";
-      await send(page,body);
+      await bob.bringToFront();
+      const api=process.env.NEXT_PUBLIC_API_BASE??"http://localhost:8000/api";
+      const response=await page.request.get(`${api}/conversations`);
+      const chats=await response.json();
+      const cid=chats.find((c:{direct_peer?:{username:string}})=>c.direct_peer?.username==="demo_bob").id;
+      const result=await page.request.post(`${api}/conversations/${cid}/messages`,{headers:{Origin:process.env.TEST_BASE_URL??"http://localhost:3000"},data:{body,client_message_id:"live-delivery-toast-001"}});
+      expect(result.status()).toBe(201);
+      await expect(bob.getByText("New message from Alice Example",{exact:true})).toBeVisible();
+      await bob.getByRole("button",{name:"Dismiss notification"}).click();
       const bubble=history(page).locator(".thread-bubble").filter({hasText:body});
       await expect(bubble.getByLabel("Delivered",{exact:true})).toBeVisible();
       await open(bob,"Alice Example");await bob.bringToFront();
@@ -40,6 +48,7 @@ test.describe("real-time messaging with isolated database",()=>{
       await expect(history(page).getByText("Realtime reply without refresh",{exact:true})).toBeVisible();
       await bob.close();
       await expect(page.getByText("Offline",{exact:true})).toBeVisible();
+      await expect(page.getByText(/Last seen /)).toBeVisible();
     }finally{await context.close()}
   });
   test("reconnect retrieves message missed while disconnected",async({page,browser})=>{

@@ -227,3 +227,16 @@ async def test_pending_recovery_and_group_aggregate(socket_db):
             assert (await recipient.get(f"/api/messages/pending?after_id={mid - 1}")).json() == []
             current = (await a.get(f"/api/conversations/{cid}/messages")).json()["messages"][-1]
             assert current["status"] == ("read" if recipient is d else "sent")
+
+
+async def test_socket_rejects_binary_and_oversize(socket_db):
+    async with client() as a:
+        await login(a, "alice")
+        async with connect(a) as (inbox, out):
+            await ready(out)
+            await inbox.put({"type": "websocket.receive", "bytes": b"binary"})
+            assert (await event(out, "websocket.close"))["code"] == 1003
+        async with connect(a) as (inbox, out):
+            await ready(out)
+            await inbox.put({"type": "websocket.receive", "text": "x" * 16001})
+            assert (await event(out, "websocket.close"))["code"] == 1009

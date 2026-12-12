@@ -98,7 +98,7 @@ def main() -> None:
                 cwd=FRONTEND,
                 env=env,
                 check=True,
-                timeout=300,
+                timeout=600,
             )
         except Exception:
             for path in logs:

@@ -1,0 +1,16 @@
+sequenceDiagram
+  participant A as Sender
+  participant S as Backend
+  participant D as SQLite
+  participant B as Recipient
+  A->>S: Send message
+  S->>D: Commit pending receipt
+  S-->>A: Sent
+  S-->>B: New message
+  B->>S: Delivered acknowledgement
+  S->>D: Set delivered_at if null
+  S-->>A: Delivered
+  B->>S: Read acknowledgement in visible thread
+  S->>D: Set read_at; ensure delivered_at
+  S-->>A: Read
+  Note over A,D: Group aggregate requires all original recipients

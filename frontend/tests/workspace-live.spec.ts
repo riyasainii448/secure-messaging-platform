@@ -16,6 +16,10 @@ test.describe("actual workspace with isolated SQLite", () => {
     await expect(list.getByRole("listitem")).toHaveCount(4);
     await expect(list.getByRole("button").first()).toContainText("Demo Study Group");
     await expect(list.getByLabel("1 unread messages")).toHaveCount(2);
+    await page.getByRole("button",{name:"Unread",exact:true}).click();
+    await expect(list.getByRole("listitem")).toHaveCount(2);
+    await page.getByRole("button",{name:"All",exact:true}).click();
+    await expect(list.getByRole("listitem")).toHaveCount(4);
     await page.getByRole("textbox",{name:"Search conversations"}).fill("Bob");
     await expect(list.getByRole("listitem")).toHaveCount(1);
     await list.getByRole("button",{name:/Bob Example/}).click();

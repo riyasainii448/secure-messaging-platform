@@ -2,32 +2,39 @@
 
 An original messaging demonstration for the Scaler SDE Full-Stack assignment.
 
-**Status:** Phase 7 adds original UI refinement informed by public research, Light/Dark/System appearance, persisted emoji reactions and profile settings. 161/161 backend tests and 43/43 Chrome browser tests passed. CI and deployment remain pending.
+**Status:** Phase 8 local release candidate: 164/164 backend tests and 43/43 Chrome browser tests passed, production build/lint/types passed. CI and Compose configurations prepared; verify hosted CI and actual hosted deployment separately.
 
 ## Requirements
 - Node.js 20.9+ (22 available in the execution environment)
 - Python 3.10+
 - npm, SQLite
 
-## Setup
-Use the frontend and backend environment examples. From `frontend/`, install with `npm ci`
-and start with `npm run dev`. From `backend/`, create and activate a Python virtual environment,
-install `requirements-dev.txt`, and start with `python -m uvicorn app.main:app --reload`.
-Installation, lint, type checking, production build and localhost startup were verified in Batch 1D.
-The Python `requirements.lock.txt` records the resolved Windows/Python 3.10 environment;
-use the portable requirements manifests where platform-specific dependencies differ.
-From the backend directory with the virtual environment activated, initialize or upgrade the database
-with `python -m alembic upgrade head`. Check schema drift with `python -m alembic check`.
-Run isolated database/API tests with `python -m pytest -q`. After migration, populate the fictional
-demo dataset with `python -m scripts.seed_demo` from the backend directory. Reruns make no
-changes when the original seed markers are present; conflicting reserved usernames cause an
-explicit refusal rather than overwriting records. The database file itself is not shipped.
+## Setup (from a fresh clone or extracted ZIP)
 
-For repeatable local acceptance, build the frontend with `npm run build`, then from the backend directory
-run `python scripts/foundation_smoke.py` in the virtual environment. Set
-`PLAYWRIGHT_BROWSER_CHANNEL=chrome` (or an installed browser channel) to use a system browser.
-The runner checks that localhost ports 3000/8000 are free, starts both services, checks /health,
-executes browser tests, then stops its own servers. No public deployment is involved.
+Open two terminal windows in the project root. No database credentials are necessary; SQLite is local.
+
+**Backend (PowerShell):**
+```powershell
+cd backend
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt -c requirements.lock.txt
+Copy-Item .env.example .env
+.\.venv\Scripts\python.exe -m alembic upgrade head
+.\.venv\Scripts\python.exe -m scripts.seed_demo
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload
+```
+On macOS/Linux use `python3 -m venv .venv`, `source .venv/bin/activate`, `cp .env.example .env`, and `python -m ...` commands. The lock file is a verified Windows/Python 3.10 dependency snapshot used as constraints; use portable manifests if a platform-specific dependency conflicts. Backend defaults to http://localhost:8000; check `/health`.
+
+**Frontend (second terminal):**
+```powershell
+cd frontend
+Copy-Item .env.example .env.local
+npm ci
+npm run dev
+```
+On macOS/Linux use `cp` instead of `Copy-Item`. Open http://localhost:3000. Use localhost consistently (not a mixture of localhost and 127.0.0.1) so cookie origin and configured CORS match.
+
+**Testing:** From `backend/`, run `python -m pytest -q` using the activated environment and `python -m alembic check` after migration. From `frontend/`, run `npm run lint`, `npm run typecheck`, `npm run build`. To run the live browser suite, install Playwright Chromium with `npx playwright install chromium` (or use installed Chrome with `PLAYWRIGHT_BROWSER_CHANNEL=chrome`), build with the local API base, then run `python -m scripts.auth_ui_smoke` from backend. The runner starts isolated migrated/seeded services and stops its own processes; it never uses your existing sample database.
 
 ## Architecture
 Next.js + TypeScript client; FastAPI REST/WebSocket backend; SQLAlchemy + SQLite.
@@ -54,3 +61,6 @@ is not genuine identity verification and must never be used to secure real accou
 private information. Session secrets are random and stored only as hashes. Non-development/test
 deployments require HTTPS for Secure cookies; the deployment remains a demonstration.
 There is no deployed demo yet. No Signal branding or proprietary assets are included.
+
+## Release and deployment
+See [interview walkthrough](docs/INTERVIEW_GUIDE.md), [final requirement matrix](docs/research/FINAL_TRACEABILITY.md), [deployment guide](docs/DEPLOYMENT.md), [testing](TESTING.md), [HLD/LLD](docs/architecture/LLD.md) and [editable diagrams](docs/architecture/DIAGRAM_GUIDE.md). The CI workflow installs locked frontend dependencies and constrained Python dependencies, runs lint/build/backend/Chromium tests and checks a disposable Compose stack with persistent SQLite. A public hosted URL is a separate release gate; do not use this demonstration for real private messages.

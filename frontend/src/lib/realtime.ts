@@ -11,7 +11,7 @@ export type LiveEvent =
   | {type:"reaction.updated";payload:{conversation_id:number;message_id:number;reactions:Reaction[]}}
   | {type:"profile.updated";payload:{user_id:number}}
   | {type:"group.updated";payload:{conversation_id:number;active:boolean}}
-  | {type:"presence.updated";payload:{user_id:number;online:boolean}};
+  | {type:"presence.updated";payload:{user_id:number;online:boolean;last_seen_at:number|null}};
 export type LiveConnection = ReturnType<typeof useRealtime>;
 
 function endpoint(){

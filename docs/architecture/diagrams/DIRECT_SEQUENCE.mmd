@@ -1,0 +1,15 @@
+sequenceDiagram
+  participant A as Alice browser
+  participant S as FastAPI
+  participant D as SQLite
+  participant H as Hub
+  participant B as Bob browser
+  A->>S: POST message, client UUID
+  S->>D: Verify active membership; insert message + receipt
+  D-->>S: Commit
+  S-->>A: 201 or 200 replay, saved message
+  S->>H: message.new to members
+  H-->>B: Authenticated WebSocket event
+  B->>S: POST delivered receipt
+  S->>D: Update recipient receipt
+  S-->>A: receipt.updated

@@ -117,10 +117,15 @@ async def mark_receipts(db, uid, cid, ids, status):
 
 
 async def announce_presence(db, uid, online):
+    last_seen_at = None
     if not online:
-        await db.execute(update(User).where(User.id == uid).values(last_seen_at=utc_now_ms()))
+        last_seen_at = utc_now_ms()
+        await db.execute(update(User).where(User.id == uid).values(last_seen_at=last_seen_at))
         await db.commit()
     hub.publish(
         await peers(db, uid),
-        {"type": "presence.updated", "payload": {"user_id": uid, "online": online}},
+        {
+            "type": "presence.updated",
+            "payload": {"user_id": uid, "online": online, "last_seen_at": last_seen_at},
+        },
     )

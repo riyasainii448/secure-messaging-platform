@@ -44,6 +44,7 @@ test.describe("polished messaging features",()=>{
       await page.screenshot({path:info.outputPath("desktop-light.png")});
       await page.getByRole("button",{name:"Settings",exact:true}).click();
       const dialog=page.getByRole("dialog",{name:"Settings"});
+      await expect(dialog.getByText("Coming soon",{exact:true})).toHaveCount(5);
       await dialog.getByRole("textbox",{name:"Display name"}).fill("Bob Refined");
       await dialog.getByRole("button",{name:"Avatar 3",exact:true}).click();
       await dialog.getByRole("button",{name:"Save profile"}).click();await expect(dialog.getByText("Profile saved.")).toBeVisible();

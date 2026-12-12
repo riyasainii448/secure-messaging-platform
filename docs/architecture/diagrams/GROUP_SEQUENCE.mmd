@@ -1,0 +1,17 @@
+sequenceDiagram
+  participant A as Admin
+  participant S as Group API
+  participant D as SQLite
+  participant B as Member
+  A->>S: Create group with member IDs
+  S->>D: Insert conversation and memberships
+  D-->>S: Commit
+  S-->>B: group.updated active=true
+  A->>S: Send text
+  S->>D: Persist and create receipts for active members
+  S-->>B: message.new
+  A->>S: Remove member
+  S->>D: Lock, verify role, set left_at
+  S-->>B: group.updated active=false
+  B->>S: Request history
+  S-->>B: 404

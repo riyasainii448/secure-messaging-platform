@@ -1,10 +1,7 @@
 flowchart LR
-  A[Browser A] --> F[Next.js]
-  B[Browser B] --> F
-  F <-->|HTTPS REST| R[FastAPI REST]
-  F <-->|WSS| W[WebSocket Gateway]
-  R --> S[Business Services]
-  W --> S
-  S --> C[Connection Manager]
-  S --> O[SQLAlchemy]
-  O --> DB[(SQLite)]
+  B[Browser: Next.js UI] -->|HTTPS REST| G[Caddy gateway]
+  B <-->|WSS events| G
+  G -->|Page requests| F[Next.js server]
+  G -->|REST and WebSocket paths| A[FastAPI one worker]
+  A -->|SQLAlchemy transactions| D[(SQLite persistent volume)]
+  A <--> H[In-memory bounded connection hub]
