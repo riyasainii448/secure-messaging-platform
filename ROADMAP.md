@@ -21,8 +21,8 @@ Estimated implementation budget: 24 hours including 2 hours contingency.
 - [x] Core messaging and durable history (3h)
 - [x] WebSockets, delivery/read/typing/presence (3h)
 - [x] Group messaging and administration (2h)
-- [ ] Public-source UI research, detailed specification, interface integration (3h)
-- [ ] P1 reactions, dark mode and responsive refinement (2h)
+- [x] Public-source UI research, detailed specification, interface integration (3h)
+- [x] P1 reactions, dark mode and responsive refinement (2h)
 - [ ] Tests, approved CI and deployment preparation (3h)
 - [ ] Debug contingency (2h)
 
@@ -133,3 +133,11 @@ Batch 1A created the scaffold. Batch 1B installed local dependencies and generat
 - Full Chrome 41/41 passed (16 live, 25 mocked/foundation); three-user group lifecycle and narrow 320px modal. First run 40/41 hit legitimate authentication throttle; test now honors cooldown, rerun 41/41. No security setting changed.
 - Actual local seed DB verified read-only: original 4 users, 10 contacts, 4 conversations, 15 messages, 25 receipts; integrity ok and zero FK violations. No dependencies, CI or deployment changes.
 - Next: Phase 7 public-source interface research, detailed specification and original UI refinement/additional features, subject to approval.
+
+### Phase 7 verification (2026-12-12)
+- Revisited official public desktop/mobile references, settings, message/group, reaction and theme guides; documented evidence and original detailed design specification before coding. iOS gallery unrenderable; no copied assets.
+- Persisted six emoji reactions (one per user/message; replace/remove), live aggregation and history recovery; editable display name and first-party avatar with live public-profile refresh. System/Light/Dark local appearance preference, responsive settings and reaction controls.
+- 11 new integration cases; full backend 161/161, Ruff passed (existing upstream warning); final Next.js production build, ESLint and TypeScript passed.
+- Full Chrome 43/43 passed (18 live, 25 mocked/foundation) on final build. Two new live journeys cover multi-user reaction add/replace/remove/reload, profile persistence and live refresh, theme system switch and override, 320px mobile scroll and settings. Inspected 5 synthetic screenshots; corrected mobile latest-message positioning and dark timestamp contrast (6.10:1); final screenshot check passed.
+- Eighteen representative text/icon contrast pairs checked; lowest 4.95:1 light, 5.36:1 dark. Not a formal accessibility audit. Actual seed database remains unchanged. No new dependencies, workflows, deployment or account changes.
+- Next: Phase 8 final assignment reconciliation, release preparation and approved CI; actual deployment separately approved.

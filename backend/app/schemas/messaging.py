@@ -20,6 +20,11 @@ class MessageCreate(BaseModel):
         return value
 
 
+class ReactionView(BaseModel):
+    user_id: int
+    emoji: str
+
+
 class MessageView(BaseModel):
     id: int
     conversation_id: int
@@ -29,6 +34,7 @@ class MessageView(BaseModel):
     body: str
     created_at: int
     status: Literal["sent", "delivered", "read"] = "sent"
+    reactions: list[ReactionView] = Field(default_factory=list)
 
 
 class MessagePage(BaseModel):

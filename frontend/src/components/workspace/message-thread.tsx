@@ -1,12 +1,13 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { RefreshCw, Send, Check, CheckCheck, AlertCircle } from "lucide-react";
+import { RefreshCw, Send, Check, CheckCheck, AlertCircle, SmilePlus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { AuthError } from "@/lib/auth-api";
-import { messageApi, type Message, type MessageStatus } from "@/lib/message-api";
+import { messageApi, type Message, type MessageStatus, type Reaction } from "@/lib/message-api";
 import type { LiveConnection } from "@/lib/realtime";
 import type { Conversation } from "@/lib/directory-api";
 
+const EMOJI=["👍","❤️","😂","😮","😢","🙏"];
 const rank:Record<MessageStatus,number>={sent:0,delivered:1,read:2};
 function strongest(a:MessageStatus,b:MessageStatus){return rank[a]>=rank[b]?a:b}
 function merge(a: Message[], b: Message[]) {
@@ -36,9 +37,14 @@ export function MessageThread({ conversation, ownerId, live, onChanged }: {
   const [sendError,setSendError]=useState("");
   const [revision,setRevision]=useState(0);
   const scroll=useRef<HTMLDivElement>(null);
+  const stickToBottom=useRef(true);
   const composer=useRef<HTMLTextAreaElement>(null);
   const sendLock=useRef(false);
   const mounted=useRef(true);
+  const [reactionMenu,setReactionMenu]=useState<number|null>(null);
+  const [reactionError,setReactionError]=useState("");
+  const reactionLock=useRef(false);
+  const [reactionBusy,setReactionBusy]=useState(false);
   const [typers,setTypers]=useState<Record<number,string>>({});
   const typingTimers=useRef(new Map<number,ReturnType<typeof setTimeout>>());
   const typingStop=useRef<ReturnType<typeof setTimeout>|undefined>(undefined);
@@ -57,6 +63,10 @@ export function MessageThread({ conversation, ownerId, live, onChanged }: {
         const m=event.payload;
         if(m.sender_id===ownerId&&pendingId.current===m.client_message_id)return;
         setMessages(current=>merge(current,[m]));toBottom();
+      }else if(event.type==="reaction.updated"&&event.payload.conversation_id===conversation.id){
+        const {message_id,reactions}=event.payload;setMessages(current=>current.map(m=>m.id===message_id?{...m,reactions}:m));
+      }else if(event.type==="profile.updated"){
+        setRevision(n=>n+1);
       }else if(event.type==="receipt.updated"&&event.payload.conversation_id===conversation.id){
         const {message_id,message_status}=event.payload;
         receiptStatus.current.set(message_id,strongest(receiptStatus.current.get(message_id)??"sent",message_status));
@@ -93,7 +103,12 @@ export function MessageThread({ conversation, ownerId, live, onChanged }: {
     typingStop.current=setTimeout(()=>{emit("typing.stop",{conversation_id:conversation.id});lastTyping.current=0},2500);
   }
   useEffect(()=>{mounted.current=true;return()=>{mounted.current=false}},[]);
-  function toBottom(){requestAnimationFrame(()=>{if(scroll.current)scroll.current.scrollTop=scroll.current.scrollHeight})}
+  function toBottom(force=false){if(force)stickToBottom.current=true;requestAnimationFrame(()=>{if(scroll.current&&stickToBottom.current)scroll.current.scrollTop=scroll.current.scrollHeight})}
+  useEffect(()=>{
+    const el=scroll.current;if(!el)return;
+    const observer=new ResizeObserver(()=>{if(stickToBottom.current)el.scrollTop=el.scrollHeight});
+    observer.observe(el);return()=>observer.disconnect();
+  },[]);
 
   useEffect(()=>{
     const controller=new AbortController();
@@ -127,6 +142,16 @@ export function MessageThread({ conversation, ownerId, live, onChanged }: {
       else setError(failure instanceof Error?failure.message:"Could not load older messages.");
     }finally{setOlderLoading(false)}
   }
+  async function react(message:Message,emoji:string){
+    if(reactionLock.current)return;
+    reactionLock.current=true;setReactionBusy(true);setReactionError("");
+    try{
+      const own=message.reactions?.find(r=>r.user_id===ownerId)?.emoji;
+      const result=await messageApi.react(message.id,own===emoji?null:emoji);
+      if(mounted.current){setMessages(current=>current.map(m=>m.id===message.id?{...m,reactions:result.reactions}:m));setReactionMenu(null)}
+    }catch(e){if(mounted.current)setReactionError(e instanceof Error?e.message:"Unable to react. Please retry.")}
+    finally{reactionLock.current=false;if(mounted.current)setReactionBusy(false)}
+  }
   async function send(){
     if(sendLock.current||loading||olderLoading||(!attempt&&!draft.trim()))return;
     const pending=attempt??{id:crypto.randomUUID(),body:draft};
@@ -136,7 +161,7 @@ export function MessageThread({ conversation, ownerId, live, onChanged }: {
       const message=await messageApi.send(conversation.id,pending.body,pending.id);
       onChanged(message);
       if(mounted.current){
-        setMessages(current=>merge(current,[{...message,status:strongest(message.status,receiptStatus.current.get(message.id)??"sent")} ]));pendingId.current=null;setDraft("");setAttempt(null);toBottom();
+        setMessages(current=>merge(current,[{...message,status:strongest(message.status,receiptStatus.current.get(message.id)??"sent")} ]));pendingId.current=null;setDraft("");setAttempt(null);toBottom(true);
         requestAnimationFrame(()=>composer.current?.focus());
       }
     }catch(failure){
@@ -146,18 +171,24 @@ export function MessageThread({ conversation, ownerId, live, onChanged }: {
   }
   return <>
     <div className="thread-tools"><span>Message history <span className="live-status" role="status">{state==="connected"?"Live":state==="connecting"?"Connecting...":"Reconnecting..."}</span></span><button type="button" className="workspace-small-button" disabled={loading||sending||olderLoading} onClick={()=>{setLoading(true);setRevision(n=>n+1);onChanged()}}><RefreshCw size={16} aria-hidden="true"/>Refresh messages</button></div>
-    <div className="message-thread" ref={scroll} aria-label="Message history" role="region">
+    <div className="message-thread" ref={scroll} onScroll={()=>{const el=scroll.current;if(el)stickToBottom.current=el.scrollHeight-el.scrollTop-el.clientHeight<80}} aria-label="Message history" role="region">
       {loading&&<p role="status" className="workspace-feedback">Loading messages...</p>}
       {error&&<div className="error-notice" role="alert">{error}<button className="workspace-small-button" type="button" onClick={()=>setRevision(n=>n+1)}>Retry history</button></div>}
       {!loading&&cursor&&<button type="button" className="workspace-small-button load-older" disabled={olderLoading} onClick={older}>{olderLoading?"Loading...":"Load older messages"}</button>}
       {!loading&&!error&&messages.length===0&&<div className="thread-empty">No messages yet. Send a message to start the conversation.</div>}
+      {reactionError&&<p role="alert" className="error-notice">{reactionError}</p>}
       {messages.map((message,index)=>{
         const own=message.sender_id===ownerId;
+        const reactions=message.reactions??[];
+        const counts=new Map<string,Reaction[]>();
+        for(const r of reactions)counts.set(r.emoji,[...(counts.get(r.emoji)??[]),r]);
         return <div key={message.id}>{(index===0||day(messages[index-1].created_at)!==day(message.created_at))&&<p className="thread-date">{day(message.created_at)}</p>}
           <div className={`thread-row${own?" own":""}`}><div className="thread-bubble">
           {!own&&conversation.type==="group"&&<strong className="thread-sender">{message.sender_name}</strong>}
           <p>{message.body}</p><div className="thread-meta"><time>{time(message.created_at)}</time>{own&&<span className={message.status==="read"?"receipt-read":""} title={message.status === "read" ? "Read" : message.status === "delivered" ? "Delivered" : "Sent"} aria-label={message.status === "read" ? "Read" : message.status === "delivered" ? "Delivered" : "Sent"}>{message.status==="sent"?<Check size={15} aria-hidden="true"/>:<CheckCheck size={17} aria-hidden="true"/>}</span>}</div>
-          </div></div></div>;
+          {!!counts.size&&<div className="reaction-chips" aria-label="Message reactions">{[...counts].map(([emoji,users])=><button type="button" key={emoji} className="reaction-chip" disabled={reactionBusy} aria-pressed={users.some(r=>r.user_id===ownerId)} aria-label={`${emoji} ${users.length} ${users.length===1?"reaction":"reactions"}`} onClick={()=>void react(message,emoji)}>{emoji} <span>{users.length}</span></button>)}</div>}
+          {reactionMenu===message.id&&<div className="reaction-picker" role="group" aria-label="Choose reaction" onKeyDown={e=>{if(e.key==="Escape")setReactionMenu(null)}}>{EMOJI.map(emoji=><button key={emoji} type="button" title={emoji} aria-label={`React ${emoji}`} aria-pressed={reactions.some(r=>r.user_id===ownerId&&r.emoji===emoji)} disabled={reactionBusy} onClick={()=>void react(message,emoji)}>{emoji}</button>)}</div>}
+          </div><button type="button" className="reaction-toggle" title="Add reaction" aria-label={`Add reaction to message ${message.id}`} aria-expanded={reactionMenu===message.id} onClick={()=>setReactionMenu(current=>current===message.id?null:message.id)}><SmilePlus size={19} aria-hidden="true"/></button></div></div>;
       })}
       {attempt&&<div className="thread-row own"><div className="thread-bubble pending"><p>{attempt.body}</p><div className="thread-meta">{sending?"Sending...":<><AlertCircle size={14} aria-hidden="true"/>Send not confirmed</>}</div></div></div>}
     </div>

@@ -1,12 +1,14 @@
 import { request } from "./directory-api";
 
+export interface Reaction { user_id:number; emoji:string }
 export type MessageStatus = "sent" | "delivered" | "read";
 export interface Message {
   id: number; conversation_id: number; sender_id: number; sender_name: string;
-  client_message_id: string; body: string; created_at: number; status: MessageStatus;
+  client_message_id: string; body: string; created_at: number; status: MessageStatus; reactions: Reaction[];
 }
 export interface MessagePage { messages: Message[]; next_before_id: number | null; has_more: boolean }
 export const messageApi = {
+  react: (mid:number,emoji:string|null) => request<{conversation_id:number;message_id:number;reactions:Reaction[]}>(`/messages/${mid}/reaction`, "PATCH", {emoji}),
   pending: (after: number, signal?: AbortSignal) => request<Message[]>(`/messages/pending?after_id=${after}`, "GET", undefined, signal),
   receipts: (id: number, messageIds: number[], status: "delivered" | "read") =>
     request<{updated_ids:number[]}>(`/conversations/${id}/receipts`, "POST", {message_ids:messageIds,status}),

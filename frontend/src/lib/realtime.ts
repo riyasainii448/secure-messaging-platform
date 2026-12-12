@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, useCallback } from "react";
-import { messageApi, type Message, type MessageStatus } from "./message-api";
+import { messageApi, type Message, type MessageStatus, type Reaction } from "./message-api";
 
 export type LiveEvent =
   | {type:"connection.ready";payload:{online_user_ids:number[]}}
@@ -8,6 +8,8 @@ export type LiveEvent =
   | {type:"message.new";payload:Message}
   | {type:"receipt.updated";payload:{conversation_id:number;message_id:number;recipient_id:number;status:MessageStatus;message_status:MessageStatus}}
   | {type:"typing.updated";payload:{conversation_id:number;user_id:number;name:string;typing:boolean}}
+  | {type:"reaction.updated";payload:{conversation_id:number;message_id:number;reactions:Reaction[]}}
+  | {type:"profile.updated";payload:{user_id:number}}
   | {type:"group.updated";payload:{conversation_id:number;active:boolean}}
   | {type:"presence.updated";payload:{user_id:number;online:boolean}};
 export type LiveConnection = ReturnType<typeof useRealtime>;

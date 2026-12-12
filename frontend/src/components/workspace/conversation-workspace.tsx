@@ -1,8 +1,9 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ChevronRight, LogOut, MessageCircle, MessageSquarePlus, Search, UsersRound, UserPlus, Users, X } from "lucide-react";
+import { ArrowLeft, ChevronRight, LogOut, MessageCircle, MessageSquarePlus, Search, Settings, UsersRound, UserPlus, Users, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Avatar } from "@/components/auth/fields";
+import { SettingsDialog } from "./settings-dialog";
 import { CreateGroup, GroupDetails } from "./group-dialogs";
 import { MessageThread } from "./message-thread";
 import { useRealtime } from "@/lib/realtime";
@@ -25,7 +26,8 @@ function ConversationAvatar({ item }: { item: Conversation }) {
     <Avatar name={title(item)} path={item.direct_peer?.avatar_url ?? null} size={44} />;
 }
 
-export function ConversationWorkspace({ profile }: { profile: Profile }) {
+export function ConversationWorkspace({ profile: initialProfile }: { profile: Profile }) {
+  const [profile,setProfile]=useState(initialProfile);
   const router = useRouter();
   const [tab, setTab] = useState<"chats" | "contacts">("chats");
   const [query, setQuery] = useState("");
@@ -39,7 +41,7 @@ export function ConversationWorkspace({ profile }: { profile: Profile }) {
   const [notice, setNotice] = useState("");
   const [actionError, setActionError] = useState("");
   const [busy, setBusy] = useState(false);
-  const [groupDialog,setGroupDialog]=useState<"create"|"details"|null>(null);
+  const [groupDialog,setGroupDialog]=useState<"create"|"details"|"settings"|null>(null);
   const [groupVersion,setGroupVersion]=useState(0);
   const lock = useRef(false);
   const input = useRef<HTMLInputElement>(null);
@@ -50,6 +52,10 @@ export function ConversationWorkspace({ profile }: { profile: Profile }) {
       if(message.sender_id!==profile.id) void messageApi.receipts(message.conversation_id,[message.id],"delivered").catch(()=>{});
     } else if(event.type === "receipt.updated" && event.payload.recipient_id === profile.id && event.payload.status === "read") {
       setRevision(n=>n+1);
+    } else if(event.type === "profile.updated") {
+      setRevision(n=>n+1);
+      if(event.payload.user_id===profile.id)void authApi.me().then(setProfile).catch(()=>{});
+      if(selected){void refreshSelected(selected.id);setGroupVersion(n=>n+1)}
     } else if(event.type === "group.updated") {
       setRevision(n=>n+1);
       if(selected?.id===event.payload.conversation_id){
@@ -150,6 +156,7 @@ export function ConversationWorkspace({ profile }: { profile: Profile }) {
         <span className="workspace-logo" aria-label="Secure Messaging Platform"><MessageCircle size={26} aria-hidden="true" /></span>
         <button type="button" aria-pressed={tab === "chats"} title="Chats" onClick={() => switchTab("chats")}><MessageCircle size={23} aria-hidden="true" /><span>Chats</span></button>
         <button type="button" aria-pressed={tab === "contacts"} title="Contacts" onClick={() => switchTab("contacts")}><Users size={23} aria-hidden="true" /><span>Contacts</span></button>
+        <button type="button" aria-label="Settings" title="Settings" onClick={()=>setGroupDialog("settings")}><Settings size={23} aria-hidden="true"/><span>Settings</span></button>
       </nav>
       <aside className="conversation-sidebar" aria-label="Conversation workspace">
         <header className="sidebar-header"><div><p className="workspace-kicker">MESSAGING DEMO</p><h1>{tab === "chats" ? "Chats" : "Contacts"}</h1></div>
@@ -201,6 +208,7 @@ export function ConversationWorkspace({ profile }: { profile: Profile }) {
         </> : <div className="conversation-empty"><span className="empty-icon"><MessageCircle size={48} aria-hidden="true" /></span><h2>Select a conversation</h2><p>Choose a chat or start a conversation with a contact.</p><button type="button" className="workspace-small-button" onClick={newChat}>Find a contact <ChevronRight size={16} aria-hidden="true" /></button></div>}
         <div className="workspace-disclaimer">Demonstration only · Messages are not end-to-end encrypted.</div>
       </section>
+      {groupDialog==="settings"&&<SettingsDialog profile={profile} onSaved={setProfile} onClose={()=>setGroupDialog(null)}/>}
       {groupDialog==="create"&&<CreateGroup onClose={()=>setGroupDialog(null)} onCreated={row=>{setGroupDialog(null);setTab("chats");setQuery("");setSelected(row);setRevision(n=>n+1)}}/>}
       {groupDialog==="details"&&selected?.type==="group"&&<GroupDetails key={selected.id} conversation={selected} ownerId={profile.id} version={groupVersion} onClose={()=>setGroupDialog(null)} onChanged={row=>{if(row)setSelected(row);else void refreshSelected(selected.id);setRevision(n=>n+1)}} onLeft={()=>{setGroupDialog(null);setSelected(null);setRevision(n=>n+1);setNotice("You left the group.")}}/>}
     </main>

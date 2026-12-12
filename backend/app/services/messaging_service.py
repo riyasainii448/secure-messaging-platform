@@ -5,8 +5,15 @@ from sqlalchemy.dialects.sqlite import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.base import utc_now_ms
-from app.models import Conversation, ConversationMember, Message, MessageReceipt, User
-from app.schemas.messaging import MessageCreate, MessagePage, MessageView
+from app.models import (
+    Conversation,
+    ConversationMember,
+    Message,
+    MessageReaction,
+    MessageReceipt,
+    User,
+)
+from app.schemas.messaging import MessageCreate, MessagePage, MessageView, ReactionView
 from app.services.directory_service import DirectoryError
 
 
@@ -42,7 +49,21 @@ async def message_statuses(db, ids):
     }
 
 
-def view(message: Message, sender_name: str, status="sent") -> MessageView:
+async def reaction_lists(db, ids):
+    rows = (
+        await db.execute(
+            select(MessageReaction.message_id, MessageReaction.user_id, MessageReaction.emoji)
+            .where(MessageReaction.message_id.in_(ids))
+            .order_by(MessageReaction.user_id)
+        )
+    ).all()
+    result = {}
+    for mid, uid, emoji in rows:
+        result.setdefault(mid, []).append(ReactionView(user_id=uid, emoji=emoji))
+    return result
+
+
+def view(message: Message, sender_name: str, status="sent", reactions=None) -> MessageView:
     return MessageView(
         id=message.id,
         conversation_id=message.conversation_id,
@@ -52,6 +73,7 @@ def view(message: Message, sender_name: str, status="sent") -> MessageView:
         body=message.body,
         created_at=message.created_at,
         status=status,
+        reactions=reactions or [],
     )
 
 
@@ -76,8 +98,10 @@ async def history(
     rows = (await db.execute(stmt.order_by(Message.id.desc()).limit(limit + 1))).all()
     more = len(rows) > limit
     statuses = await message_statuses(db, [row.id for row, _ in rows[:limit]])
+    reactions = await reaction_lists(db, [row.id for row, _ in rows[:limit]])
     messages = [
-        view(row, name, statuses.get(row.id, "sent")) for row, name in reversed(rows[:limit])
+        view(row, name, statuses.get(row.id, "sent"), reactions.get(row.id, []))
+        for row, name in reversed(rows[:limit])
     ]
     return MessagePage(
         messages=messages,
@@ -157,6 +181,7 @@ async def send_message(
             .values(updated_at=func.max(Conversation.updated_at, now))
         )
     statuses = await message_statuses(db, [message.id])
-    response = view(message, name, statuses.get(message.id, "sent"))
+    reactions = await reaction_lists(db, [message.id])
+    response = view(message, name, statuses.get(message.id, "sent"), reactions.get(message.id, []))
     await db.commit()
     return response, created

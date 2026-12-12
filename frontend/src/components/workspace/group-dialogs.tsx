@@ -5,11 +5,11 @@ import { directoryApi, type Conversation, type PublicUser } from "@/lib/director
 import { groupApi, type GroupMember } from "@/lib/group-api";
 import { X } from "lucide-react";
 
-function Modal({title,onClose,busy,children}:{title:string;onClose:()=>void;busy:boolean;children:ReactNode}){
+export function Modal({title,onClose,busy,children,closeLabel="Close group dialog"}:{title:string;onClose:()=>void;busy:boolean;children:ReactNode;closeLabel?:string}){
   const ref=useRef<HTMLDialogElement>(null);
   useEffect(()=>{const dialog=ref.current;dialog?.showModal();return()=>dialog?.close()},[]);
   return <dialog ref={ref} className="group-dialog" aria-labelledby="group-dialog-title" onCancel={e=>{e.preventDefault();if(!busy)onClose()}}>
-    <header><h2 id="group-dialog-title">{title}</h2><button className="workspace-icon" type="button" aria-label="Close group dialog" disabled={busy} onClick={onClose}><X size={22}/></button></header>
+    <header><h2 id="group-dialog-title">{title}</h2><button className="workspace-icon" type="button" aria-label={closeLabel} disabled={busy} onClick={onClose}><X size={22}/></button></header>
     <div className="group-dialog-body">{children}</div>
   </dialog>;
 }

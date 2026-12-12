@@ -5,12 +5,11 @@ POST /api/auth/register, /api/auth/login, /api/auth/logout; GET /api/auth/me.
 Implemented directory REST: GET /api/users/search?q=; GET/POST /api/contacts; DELETE /api/contacts/{user_id}; GET /api/conversations; POST /api/conversations/direct; GET /api/conversations/{id}.
 
 Remaining proposed protected REST:
-PATCH /api/users/me.
-GET /api/messages/{id}/receipts; GET /health.
-WebSocket /ws: authenticated session and exact Origin validation; event envelope type/request_id/payload.
-Client: message.send, message.delivered, message.read, typing.start/stop, reaction.set/remove.
+GET /api/messages/{id}/receipts (per-recipient detail remains optional; aggregate and mutations are implemented).
+WebSocket /ws: authenticated session and exact Origin validation; event envelope type/payload.
+Client: message.send, message.delivered, message.read, typing.start/stop, presence.get, ping. Reactions and profile edits use REST.
 Server: connection.ready, message.ack/new, receipt.updated, typing.updated, presence.updated,
-group.updated, reaction.updated, error.
+group.updated, reaction.updated, profile.updated, presence.snapshot, pong, error.
 Persist before acknowledging; route only to authorized recipients.
 
 Implemented foundation: GET /health is public and returns 200 {status: ok, database: ready, schema_revision: 0001} only when the SQLite database is readable and at the expected revision; it returns 503 for unavailable/mismatched schema. CORS uses configured exact allowed origins. Directory and conversation-summary endpoints are implemented in Batch 3A; group management is implemented in Phase 6. Durable messaging REST is implemented in Phase 4; realtime WebSocket, receipts and recovery are implemented in Phase 5.
@@ -101,3 +100,8 @@ All routes require an authenticated session; mutations require trusted Origin. G
 Group names are trimmed, one line and 1-100 characters. Creator becomes admin. Capacity 50 active members. Duplicate adds, full group, and operations that would leave a non-empty group with no administrator return 409. A final administrator must promote another member before leaving; an empty group may remain stored without active membership. Roster item: `{user: PublicUser, role, joined_at}`; summaries add `joined_at` as the current membership epoch. Removed memberships are retained as historical rows with left_at, but no longer authorize list/history/send/receipt/typing. Re-add resets role to member and advances join timestamp strictly beyond previous history. Future sends account for equal-millisecond boundaries.
 
 `group.updated` socket event contains only `{conversation_id, active}`. Current members are notified; the removed user receives an invalidation with active=false, not group content. Reconnect revalidates selected group and its membership epoch. No migration is necessary because the existing schema supports memberships and roles.
+
+## Profile and reactions (Phase 7)
+- `PATCH /api/users/me` with `{display_name,avatar_url}` (avatar null or one of six first-party preset SVG paths). Display name trimmed, 1-100 characters, single line; unknown fields forbidden; username and phone unchanged. Returns current profile. Requires trusted Origin/session. `profile.updated` event carries `{user_id}` to active conversation peers and the owner; clients refresh public directory/profile.
+- `PATCH /api/messages/{id}/reaction` with `{emoji}`: six supported choices (thumbs-up, heart, laugh, surprise, sad, thanks) or null to remove. A user has at most one reaction per message; setting the same emoji is idempotent, another replaces it, null removes. UI toggles selected emoji off. Serialized writes check current membership and message join boundary before changing data. Returns `{conversation_id,message_id,created_at,reactions:[{user_id,emoji}]}` and emits `reaction.updated` to currently eligible conversation members. Message history and pending recovery include reactions. No external media or emoji API.
+- Theme preference is client-local, stored as system/light/dark, not synced with the account.

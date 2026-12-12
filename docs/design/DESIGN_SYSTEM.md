@@ -1,6 +1,6 @@
 # Design system — proposed after public UI research
 
-Status: specification for approval. Batch 2C-1 research completed; no UI implementation yet.
+Status: original specification from Batch 2C-1; refined and implemented in Phase 7. See [Phase 7 research](../research/PHASE7_UI_RESEARCH.md).
 Evidence: [UI reference research](../research/UI_REFERENCE_RESEARCH.md).
 The assignment's interaction model is preserved through an original web UI. Do not copy Signal
 logos, stock imagery, proprietary code, precise native artwork, or falsely claim E2E encryption.
@@ -27,7 +27,7 @@ original geometric illustrations (or initials fallback), not people from screens
 | error | #B32635 | #FF808A |
 | success | #247A4B | #76C89B |
 
-Dark mode implementation is P1; these tokens are specified now, not claimed implemented.
+Phase 7 implements these core light/dark tokens with semantic surface, control, bubble and status variables. System, Light and Dark preferences are stored locally.
 Ten tested color pairs exceed 4.5:1: white/accent 4.98; main/light surface 15.38;
 secondary/light canvas 5.73; light outgoing/main 12.49; error/light surface 6.47;
 dark main/surface 13.97; dark secondary/canvas 7.70; dark accent foreground/accent 7.31;
@@ -83,3 +83,8 @@ sidebar/thread scrolling, long text wrapping, no horizontal page overflow at 320
 Visual audit at 320, 390, 640, 768, 1024, 1440px; mobile keyboard and scrolling; 200% zoom;
 keyboard-only navigation, focus contrast, labels and live states; all real actions tested; no
 horizontal overflow and no copied branding. See [Auth UI spec](AUTH_UI_SPEC.md) for the next batch.
+
+## Phase 7 refinement
+The system appearance is the default; explicit Light and Dark override it. The browser theme is applied before hydration and remains local to this browser. Use color-scheme and semantic light-dark CSS values. The utility rail includes Settings; group details remain contextual. Profile edits use six existing first-party avatars or initials. Reaction controls are always discoverable and keyboard/touch accessible, with selected chips distinct by border and pressed state. The outgoing read icon uses contrast-aware blue rather than pale cyan on the light bubble. No new external assets or custom fonts.
+
+Measured contrast of nine representative foreground/background pairs in each theme: surface text, surface metadata, incoming text and metadata, outgoing text and metadata, primary action, read indicator, group sender label. Worst light pair 4.95:1 (outgoing metadata), worst dark pair 5.36:1 (incoming metadata) after raising dark outgoing metadata from 4.19:1 to 6.10:1. This is a token-pair check, not a full WCAG audit.

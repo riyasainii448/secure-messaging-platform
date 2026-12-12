@@ -15,3 +15,6 @@ The existing original thread layout now shows connection status, live messages, 
 
 ## Phase 6 group workspace
 New group opens an accessible native modal with a name field, searchable contact/user picker, selection chips and create action. Existing groups expose Group details with roster and administrator labels; admin-only rename, member addition/removal and promotion/demotion controls; all members can leave. Destructive membership actions require a second confirmation. The final-admin rule is visible and enforced server-side. Live group updates refresh the list and selected details, removed users return to the conversation list, and changed join epochs remount history. Native dialog traps focus and Escape dismisses unless a write is in progress. The responsive layout is intentionally original.
+
+## Phase 7 polish
+Added Settings in the utility rail, native modal for profile and appearance, reactive light/dark/system palette, and a compact contextual reaction affordance with persistent chips and live counts. Theme preference remains local and follows system changes unless explicitly overridden. A ResizeObserver maintains the latest-message position when the thread shrinks if the user was already near the bottom; reading older messages no longer forces a jump on incoming events. Test screenshots use synthetic data only.

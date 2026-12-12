@@ -14,7 +14,7 @@ from app.models import ConversationMember, Message, MessageReceipt, User
 from app.schemas.messaging import MessageCreate, MessageView
 from app.services.auth_service import SESSION_COOKIE, authenticate
 from app.services.directory_service import DirectoryError
-from app.services.messaging_service import require_member, send_message, view
+from app.services.messaging_service import reaction_lists, require_member, send_message, view
 from app.services.realtime_hub import Connection, hub
 from app.services.realtime_service import (
     announce_presence,
@@ -65,7 +65,8 @@ async def pending(current: CurrentUser, db: DBSession, after_id: Annotated[int, 
             .limit(100)
         )
     ).all()
-    return [view(message, name) for message, name in rows]
+    reactions = await reaction_lists(db, [message.id for message, _ in rows])
+    return [view(message, name, reactions=reactions.get(message.id, [])) for message, name in rows]
 
 
 class TypingRequest(BaseModel):
@@ -116,7 +117,8 @@ async def socket(ws: WebSocket, settings: AppSettings):
                 {receive, outgoing, overflow}, timeout=5, return_when=asyncio.FIRST_COMPLETED
             )
             async with factory() as db:
-                if await authenticate(db, token) is None:
+                current_auth = await authenticate(db, token)
+                if current_auth is None:
                     await ws.close(code=1008)
                     break
                 if overflow in done:
@@ -127,7 +129,13 @@ async def socket(ws: WebSocket, settings: AppSettings):
                     outgoing = asyncio.create_task(connection.queue.get())
                     payload = event["payload"]
                     cid = payload.get("conversation_id")
-                    if cid and event["type"] == "group.updated":
+                    if (
+                        event["type"] == "profile.updated"
+                        and payload["user_id"] != uid
+                        and payload["user_id"] not in await peers(db, uid)
+                    ):
+                        event = None
+                    elif cid and event["type"] == "group.updated":
                         member = await db.scalar(
                             select(ConversationMember).where(
                                 ConversationMember.conversation_id == cid,
@@ -186,7 +194,7 @@ async def socket(ws: WebSocket, settings: AppSettings):
                                 "payload": {
                                     "conversation_id": cid,
                                     "user_id": uid,
-                                    "name": name,
+                                    "name": current_auth.user.display_name,
                                     "typing": kind == "typing.start",
                                 },
                             },
