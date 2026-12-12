@@ -76,18 +76,20 @@ test.describe("actual group lifecycle",()=>{
       await expect(details(charlie).getByRole("button",{name:"Add member",exact:true})).toBeVisible();
     }finally{await bc.close();await cc.close()}
   });
-  test("mobile group dialog fits and can be dismissed",async({page})=>{
+  test("mobile group dialog fits and can be dismissed",async({page},info)=>{
     test.setTimeout(90000);
     await page.setViewportSize({width:320,height:720});await login(page,"dana");
     await page.getByRole("button",{name:"New group"}).click();
     const dialog=page.getByRole("dialog",{name:"New group"});
     await expect(dialog).toBeVisible();
+    await page.screenshot({path:info.outputPath("mobile-new-group.png")});
     const box=await dialog.boundingBox();expect(box).not.toBeNull();expect(box!.x>=0&&box!.x+box!.width<=320).toBeTruthy();
     await page.keyboard.press("Escape");await expect(dialog).toHaveCount(0);
     await create(page,"Mobile group","Alice Example");
     await page.getByRole("button",{name:"Group details"}).click();
     await expect(details(page).getByRole("list",{name:"Group members"})).toBeVisible();
     expect(await details(page).evaluate(el=>el.scrollWidth<=el.clientWidth)).toBeTruthy();
+    await page.screenshot({path:info.outputPath("mobile-group-details.png")});
     await details(page).getByRole("button",{name:"Close group dialog"}).click();
     await page.getByRole("button",{name:"Back to conversations"}).click();
     await expect(list(page).getByRole("button",{name:/Mobile group/})).toBeVisible();

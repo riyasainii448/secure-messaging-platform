@@ -18,3 +18,12 @@ New group opens an accessible native modal with a name field, searchable contact
 
 ## Phase 7 polish
 Added Settings in the utility rail, native modal for profile and appearance, reactive light/dark/system palette, and a compact contextual reaction affordance with persistent chips and live counts. Theme preference remains local and follows system changes unless explicitly overridden. A ResizeObserver maintains the latest-message position when the thread shrinks if the user was already near the bottom; reading older messages no longer forces a jump on incoming events. Test screenshots use synthetic data only.
+
+
+## Interior visual refinement (2026-12-13)
+Revisited public Signal support descriptions of settings, group management and appearance. Adapt familiar interaction patterns, while keeping an original distinct indigo/neutral identity and original geometric illustration.
+- Desktop: 72px utility rail with a profile shortcut, main chat/contact tabs and settings anchored at the bottom. Fresh white/light neutral sidebar, grouped search and filters, selected accent stripe, readable previews, bold unread rows and truthful live presence dots.
+- Thread: compact avatar/title header, direct conversation info and group detail actions, live connection dot, subdued manual refresh, date chips, deep indigo outgoing and neutral incoming bubbles. White outgoing body text and metadata pass a minimum 6.39:1 contrast across measured states. Keep receipt labels, reaction controls and existing history/retry logic.
+- Composer: one-line by default, grows with multiline content, accessible icon-only send/retry, visible typing state and connection guidance. Mobile remains single pane at 320px, with back navigation and compact controls.
+- New empty-conversation illustration is rendered with original CSS and icons. Contact detail dialog shows actual profile and presence without exposing private phone data. Profile avatar opens existing editable settings. Group create/details have clearer profile summaries, selection and admin controls. No new nonfunctional calling/media buttons.
+- Light default, explicit dark/system choices and all existing backend contracts retained. Existing dialog focus trap, Escape behavior and confirmation actions are retained.

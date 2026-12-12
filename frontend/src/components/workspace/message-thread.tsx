@@ -170,12 +170,12 @@ export function MessageThread({ conversation, ownerId, live, onChanged }: {
     }finally{sendLock.current=false;if(mounted.current)setSending(false)}
   }
   return <>
-    <div className="thread-tools"><span>Message history <span className="live-status" role="status">{state==="connected"?"Live":state==="connecting"?"Connecting...":"Reconnecting..."}</span></span><button type="button" className="workspace-small-button" disabled={loading||sending||olderLoading} onClick={()=>{setLoading(true);setRevision(n=>n+1);onChanged()}}><RefreshCw size={16} aria-hidden="true"/>Refresh messages</button></div>
+    <div className="thread-tools"><span className="thread-connection"><span className={`connection-dot ${state}`} aria-hidden="true"/> <span className="live-status" role="status">{state==="connected"?"Live":state==="connecting"?"Connecting...":"Reconnecting..."}</span></span><button type="button" className="workspace-small-button thread-refresh" disabled={loading||sending||olderLoading} onClick={()=>{setLoading(true);setRevision(n=>n+1);onChanged()}}><RefreshCw size={16} aria-hidden="true"/><span>Refresh messages</span></button></div>
     <div className="message-thread" ref={scroll} onScroll={()=>{const el=scroll.current;if(el)stickToBottom.current=el.scrollHeight-el.scrollTop-el.clientHeight<80}} aria-label="Message history" role="region">
       {loading&&<p role="status" className="workspace-feedback">Loading messages...</p>}
       {error&&<div className="error-notice" role="alert">{error}<button className="workspace-small-button" type="button" onClick={()=>setRevision(n=>n+1)}>Retry history</button></div>}
       {!loading&&cursor&&<button type="button" className="workspace-small-button load-older" disabled={olderLoading} onClick={older}>{olderLoading?"Loading...":"Load older messages"}</button>}
-      {!loading&&!error&&messages.length===0&&<div className="thread-empty">No messages yet. Send a message to start the conversation.</div>}
+      {!loading&&!error&&messages.length===0&&<div className="thread-empty"><span className="thread-empty-symbol" aria-hidden="true"><SmilePlus size={30}/></span><strong>No messages yet.</strong><span>Say hello and start the conversation.</span></div>}
       {reactionError&&<p role="alert" className="error-notice">{reactionError}</p>}
       {messages.map((message,index)=>{
         const own=message.sender_id===ownerId;
@@ -192,11 +192,11 @@ export function MessageThread({ conversation, ownerId, live, onChanged }: {
       })}
       {attempt&&<div className="thread-row own"><div className="thread-bubble pending"><p>{attempt.body}</p><div className="thread-meta">{sending?"Sending...":<><AlertCircle size={14} aria-hidden="true"/>Send not confirmed</>}</div></div></div>}
     </div>
-    <div className="typing-status" aria-live="polite">{Object.values(typers).length?`${Object.values(typers).join(", ")} ${Object.values(typers).length===1?"is":"are"} typing...`:""}</div>
+    <div className={`typing-status${Object.values(typers).length?" has-typing":""}`} aria-live="polite">{Object.values(typers).length?`${Object.values(typers).join(", ")} ${Object.values(typers).length===1?"is":"are"} typing...`:""}</div>
     <form className="message-composer" onSubmit={event=>{event.preventDefault();void send()}}>
       {sendError&&<div className="send-error error-notice" role="alert">{sendError} Retry uses the same message identifier.</div>}
       <div className="composer-row"><textarea ref={composer} aria-label="Message" placeholder="Write a message" value={draft}
-        maxLength={4000} rows={2} disabled={sending||!!attempt} onChange={e=>{setDraft(e.target.value);typing(e.target.value)}}
+        maxLength={4000} rows={1} disabled={sending||!!attempt} onChange={e=>{setDraft(e.target.value);typing(e.target.value)}}
         onKeyDown={event=>{if(event.key==="Enter"&&!event.shiftKey&&!event.nativeEvent.isComposing){event.preventDefault();void send()}}}/>
       <button type="submit" className="composer-send" aria-label={attempt&&!sending?"Retry send":"Send message"} disabled={sending||loading||olderLoading||(!attempt&&!draft.trim())}><Send size={21} aria-hidden="true"/><span>{sending?"Sending":attempt?"Retry":"Send"}</span></button></div>
       <p className="composer-hint">{draft.length>3800?`${draft.length}/4000 characters · `:""}{state==="connected"?"Messages update live.":"Sending still works when the connection is available. Reconnecting for live updates."}</p>

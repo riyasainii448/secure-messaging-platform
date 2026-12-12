@@ -42,7 +42,15 @@ test.describe("polished messaging features",()=>{
     try{
       const alice=await context.newPage();await login(alice,"alice");await open(alice,"Bob Example");
       await page.screenshot({path:info.outputPath("desktop-light.png")});
-      await page.getByRole("button",{name:"Settings",exact:true}).click();
+      await page.getByRole("button",{name:"Conversation details",exact:true}).click();
+      const contact=page.getByRole("dialog",{name:"Conversation details"});
+      await expect(contact.getByRole("heading",{name:"Alice Example"})).toBeVisible();
+      await expect(contact.getByText("Online",{exact:true})).toBeVisible();
+      await expect(contact.getByText("Messages are not end-to-end encrypted.")).toBeVisible();
+      await page.screenshot({path:info.outputPath("direct-details.png")});
+      await contact.getByRole("button",{name:"Back to chat"}).click();
+      await expect(contact).toHaveCount(0);
+      await page.getByRole("button",{name:"Open profile settings"}).click();
       const dialog=page.getByRole("dialog",{name:"Settings"});
       await expect(dialog.getByText("Coming soon",{exact:true})).toHaveCount(5);
       await dialog.getByRole("textbox",{name:"Display name"}).fill("Bob Refined");
@@ -62,6 +70,11 @@ test.describe("polished messaging features",()=>{
       await expect.poll(()=>history(page).evaluate(el=>el.scrollHeight-el.scrollTop-el.clientHeight)).toBeLessThan(80);
       expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
       await page.screenshot({path:info.outputPath("mobile-dark.png")});
+      await page.getByRole("button",{name:"Conversation details"}).click();
+      await expect(contact.getByRole("heading",{name:"Alice Example"})).toBeVisible();
+      expect(await contact.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBeTruthy();
+      await page.keyboard.press("Escape");
+      await expect(contact).toHaveCount(0);
       await page.getByRole("button",{name:"Back to conversations"}).click();
       await page.getByRole("button",{name:"Settings",exact:true}).click();
       await dialog.getByRole("radio",{name:"System",exact:true}).check();

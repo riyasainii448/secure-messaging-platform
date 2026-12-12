@@ -172,3 +172,9 @@ Batch 1A created the scaffold. Batch 1B installed local dependencies and generat
 - Exact phone contact search guidance; fixed conversation list flicker on background refresh and reselecting current tab.
 - Final backend 164/164 and full Chrome 49/49 passed locally, lint, typecheck, Ruff and production build passed. Two newly registered accounts demonstrated contact discovery, messaging and history after sign-in. New 700ms delayed refresh and slow session tests pass. No production DB, new dependency or workflow changes.
 - All core feature categories implemented; optional attachments, quoted replies, disappearing messages and expanded shortcuts deferred. Hosting and verification of public URL remain the only required submission gate, pending approval.
+
+### Interior UI refinement (2026-12-13)
+- Reviewed official public Signal support for settings, group creation/admin and appearance workflows. Refined the original desktop/mobile workspace identity without copying proprietary interfaces or assets.
+- Improved navigation, profile shortcut, search, filters, unread emphasis, avatars/presence, conversation heading, connection indicator, blue outgoing bubbles, compact multiline composer, empty state and group/settings dialogs.
+- Direct conversation details shows actual profile, presence and honest security information; groups retain all existing administrator controls.
+- Final local regression 164/164 backend, 49/49 Chrome (1.6 minutes), ESLint, TypeScript, production build and Ruff passed. Desktop/mobile screenshots inspected; outgoing text/metadata/read icon contrast minimum 6.39:1. Previous hosted CI run #4 passed. No dependencies, schema, workflows or deployment changes.

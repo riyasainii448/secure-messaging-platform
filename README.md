@@ -2,7 +2,7 @@
 
 An original, functional messaging platform for the Scaler SDE Full-Stack assignment.
 
-**Status:** Phone-first onboarding and public UI refinement: 164/164 backend tests and 49/49 Chrome browser tests passed locally, including two newly registered accounts exchanging real-time messages and recovering history after login. ESLint, TypeScript, production build and Ruff passed. [Previous hosted CI run](https://github.com/riyasainii448/secure-messaging-platform/actions/runs/49014143396) succeeded. Public deployment remains pending.
+**Status:** Interior UI refinement: 164/164 backend tests and 49/49 Chrome browser tests passed locally, including real registrations and messaging, direct/group details, profile settings and responsive themes. ESLint, TypeScript, production build and Ruff passed. [Previous hosted CI run](https://github.com/riyasainii448/secure-messaging-platform/actions/runs/49038432344) succeeded. Public deployment remains pending.
 
 ## Requirements
 - Node.js 20.9+ (22 available in the execution environment)

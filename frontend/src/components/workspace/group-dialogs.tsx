@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Avatar } from "@/components/auth/fields";
 import { directoryApi, type Conversation, type PublicUser } from "@/lib/directory-api";
 import { groupApi, type GroupMember } from "@/lib/group-api";
-import { X } from "lucide-react";
+import { X, UsersRound } from "lucide-react";
 
 export function Modal({title,onClose,busy,children,closeLabel="Close group dialog"}:{title:string;onClose:()=>void;busy:boolean;children:ReactNode;closeLabel?:string}){
   const ref=useRef<HTMLDialogElement>(null);
@@ -35,7 +35,7 @@ function PeoplePicker({excluded,selected,onToggle,busy}:{excluded:number[];selec
   },[query,retry]);
   const visible=people.filter(p=>!excluded.includes(p.id));
   return <div className="group-picker">
-    <label>Find people<input type="search" placeholder="Search name or username" value={query} onChange={e=>setQuery(e.target.value)} disabled={busy}/></label>
+    <label>Find people<input type="search" placeholder="Search name, username or phone" value={query} onChange={e=>setQuery(e.target.value)} disabled={busy}/></label>
     {!!selected.length&&<div className="group-chips">{selected.map(p=><button key={p.id} type="button" className="workspace-small-button" onClick={()=>onToggle(p)} disabled={busy} aria-label={`Deselect ${p.display_name}`}>{p.display_name} <X size={14}/></button>)}</div>}
     {loading?<p role="status">Loading people...</p>:error?<p role="alert">{error} <button type="button" onClick={()=>setRetry(n=>n+1)}>Retry</button></p>:visible.length?<ul aria-label="People to select">{visible.map(p=><li key={p.id}><label className="group-person"><Avatar name={p.display_name} path={p.avatar_url} size={36}/><span className="conversation-copy"><strong>{p.display_name}</strong><small>{p.username?`@${p.username}`:"User"}</small></span><input type="checkbox" aria-label={`Select ${p.display_name}`} checked={selected.some(x=>x.id===p.id)} disabled={busy} onChange={()=>onToggle(p)}/></label></li>)}</ul>:<p>No matching people. Search for other registered users.</p>}
   </div>;
@@ -51,6 +51,7 @@ export function CreateGroup({onClose,onCreated}:{onClose:()=>void;onCreated:(c:C
   }
   return <Modal title="New group" onClose={onClose} busy={busy}>
     <form onSubmit={e=>{e.preventDefault();void create()}}>
+      <div className="detail-profile"><span className="group-hero-avatar"><UsersRound size={32}/></span><h3>Bring people together</h3><p>Name your group and choose who to invite.</p></div>
       <label>Group name<input value={name} maxLength={100} onChange={e=>setName(e.target.value)} placeholder="Name your group" disabled={busy} required/></label>
       <p className="group-note">Choose at least one person. You will be the administrator.</p>
       <PeoplePicker excluded={[]} selected={selected} onToggle={p=>setSelected(current=>current.some(x=>x.id===p.id)?current.filter(x=>x.id!==p.id):current.length<49?[...current,p]:current)} busy={busy}/>
@@ -75,7 +76,7 @@ export function GroupDetails({conversation,ownerId,version,onClose,onChanged,onL
   async function act(operation:()=>Promise<void>){if(lock.current)return;lock.current=true;setBusy(true);setError("");try{await operation()}catch(e){setError(errorText(e))}finally{lock.current=false;setBusy(false)}}
   function remove(){if(!confirm)return;void act(async()=>{await groupApi.remove(cid,confirm.id);if(confirm.id===ownerId){onLeft();return}setConfirm(null);setRoster(await groupApi.roster(cid));onChanged()})}
   return <Modal title="Group details" onClose={onClose} busy={busy}>
-    <h3>{conversation.name}</h3>
+    <div className="detail-profile"><span className="group-hero-avatar"><UsersRound size={32}/></span><h3>{conversation.name}</h3><p>{conversation.member_count} members in this group</p></div>
     {loading&&<p role="status">Loading members...</p>}
     {error&&<p role="alert" className="error-notice">{error} <button type="button" onClick={()=>setRetry(n=>n+1)}>Reload details</button></p>}
     {own&&<>
