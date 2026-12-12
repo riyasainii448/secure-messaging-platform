@@ -1,8 +1,9 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ChevronRight, LogOut, MessageCircle, MessageSquarePlus, Search, UserPlus, Users, X } from "lucide-react";
+import { ArrowLeft, ChevronRight, LogOut, MessageCircle, MessageSquarePlus, Search, UsersRound, UserPlus, Users, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Avatar } from "@/components/auth/fields";
+import { CreateGroup, GroupDetails } from "./group-dialogs";
 import { MessageThread } from "./message-thread";
 import { useRealtime } from "@/lib/realtime";
 import { messageApi } from "@/lib/message-api";
@@ -38,6 +39,8 @@ export function ConversationWorkspace({ profile }: { profile: Profile }) {
   const [notice, setNotice] = useState("");
   const [actionError, setActionError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [groupDialog,setGroupDialog]=useState<"create"|"details"|null>(null);
+  const [groupVersion,setGroupVersion]=useState(0);
   const lock = useRef(false);
   const input = useRef<HTMLInputElement>(null);
   const live = useRealtime(profile.id, event => {
@@ -47,7 +50,16 @@ export function ConversationWorkspace({ profile }: { profile: Profile }) {
       if(message.sender_id!==profile.id) void messageApi.receipts(message.conversation_id,[message.id],"delivered").catch(()=>{});
     } else if(event.type === "receipt.updated" && event.payload.recipient_id === profile.id && event.payload.status === "read") {
       setRevision(n=>n+1);
-    } else if(event.type === "connection.ready") setRevision(n=>n+1);
+    } else if(event.type === "group.updated") {
+      setRevision(n=>n+1);
+      if(selected?.id===event.payload.conversation_id){
+        if(!event.payload.active){setSelected(null);setGroupDialog(null);setNotice("You are no longer a member of this group.")}
+        else {setGroupVersion(n=>n+1);void refreshSelected(event.payload.conversation_id)}
+      }
+    } else if(event.type === "connection.ready") {
+      setRevision(n=>n+1);
+      if(selected?.type==="group"){setGroupVersion(n=>n+1);void refreshSelected(selected.id)}
+    }
   });
 
   useEffect(() => {
@@ -79,6 +91,10 @@ export function ConversationWorkspace({ profile }: { profile: Profile }) {
   const selectedId=selected?.id;
   useEffect(()=>{if(selectedId&&live.state==="connected")emit("presence.get")},[selectedId,live.state,emit]);
 
+  async function refreshSelected(cid:number){
+    try{const row=await directoryApi.conversation(cid);setSelected(current=>current?.id===cid?row:current)}
+    catch(error){if(error instanceof AuthError&&error.status===404){setSelected(current=>current?.id===cid?null:current);setGroupDialog(null);setNotice("You are no longer a member of this group.")}}
+  }
   function switchTab(next: "chats" | "contacts") {
     setTab(next); setQuery(""); setSelected(null); setNotice(""); setActionError(""); setLoading(true);
   }
@@ -137,7 +153,7 @@ export function ConversationWorkspace({ profile }: { profile: Profile }) {
       </nav>
       <aside className="conversation-sidebar" aria-label="Conversation workspace">
         <header className="sidebar-header"><div><p className="workspace-kicker">MESSAGING DEMO</p><h1>{tab === "chats" ? "Chats" : "Contacts"}</h1></div>
-          <button className="workspace-icon" type="button" aria-label="New chat" title="New chat" onClick={newChat}><MessageSquarePlus size={23} aria-hidden="true" /></button>
+          <div className="sidebar-actions"><button className="workspace-icon" type="button" aria-label="New group" title="New group" onClick={()=>setGroupDialog("create")}><UsersRound size={23} aria-hidden="true"/></button><button className="workspace-icon" type="button" aria-label="New chat" title="New chat" onClick={newChat}><MessageSquarePlus size={23} aria-hidden="true" /></button></div>
         </header>
         <div className="workspace-search"><Search size={18} aria-hidden="true" />
           <input ref={input} aria-label={tab === "chats" ? "Search conversations" : "Search contacts and users"} placeholder={tab === "chats" ? "Search conversations" : "Search by name or username"} value={query} onChange={(e) => { setLoading(true); setQuery(e.target.value); }} />
@@ -174,9 +190,9 @@ export function ConversationWorkspace({ profile }: { profile: Profile }) {
       </aside>
       <section className="conversation-pane" aria-label="Selected conversation">
         {selected ? <>
-          <header className="conversation-header"><button type="button" className="workspace-icon mobile-back" aria-label="Back to conversations" onClick={() => setSelected(null)}><ArrowLeft size={22} aria-hidden="true" /></button><ConversationAvatar item={selected} /><div className="conversation-copy"><h2>{title(selected)}</h2><small>{selected.type === "group" ? `${selected.member_count} members` : selected.direct_peer && live.state === "connected" ? (live.online.has(selected.direct_peer.id) ? "Online" : "Offline") : "Direct conversation"}</small></div></header>
+          <header className="conversation-header"><button type="button" className="workspace-icon mobile-back" aria-label="Back to conversations" onClick={() => setSelected(null)}><ArrowLeft size={22} aria-hidden="true" /></button><ConversationAvatar item={selected} /><div className="conversation-copy"><h2>{title(selected)}</h2><small>{selected.type === "group" ? `${selected.member_count} members` : selected.direct_peer && live.state === "connected" ? (live.online.has(selected.direct_peer.id) ? "Online" : "Offline") : "Direct conversation"}</small></div>{selected.type==="group"&&<button type="button" className="workspace-icon" aria-label="Group details" title="Group details" onClick={()=>setGroupDialog("details")}><Users size={22}/></button>}</header>
           {actionError && <p role="alert" className="workspace-feedback error-notice">{actionError}</p>}
-          <MessageThread key={selected.id} conversation={selected} ownerId={profile.id} live={live} onChanged={(message)=>{
+          <MessageThread key={`${selected.id}:${selected.joined_at}`} conversation={selected} ownerId={profile.id} live={live} onChanged={(message)=>{
             if(message) setSelected(current=>current?.id===message.conversation_id?{
               ...current, updated_at:message.created_at,last_message:message,
             }:current);
@@ -185,6 +201,8 @@ export function ConversationWorkspace({ profile }: { profile: Profile }) {
         </> : <div className="conversation-empty"><span className="empty-icon"><MessageCircle size={48} aria-hidden="true" /></span><h2>Select a conversation</h2><p>Choose a chat or start a conversation with a contact.</p><button type="button" className="workspace-small-button" onClick={newChat}>Find a contact <ChevronRight size={16} aria-hidden="true" /></button></div>}
         <div className="workspace-disclaimer">Demonstration only · Messages are not end-to-end encrypted.</div>
       </section>
+      {groupDialog==="create"&&<CreateGroup onClose={()=>setGroupDialog(null)} onCreated={row=>{setGroupDialog(null);setTab("chats");setQuery("");setSelected(row);setRevision(n=>n+1)}}/>}
+      {groupDialog==="details"&&selected?.type==="group"&&<GroupDetails key={selected.id} conversation={selected} ownerId={profile.id} version={groupVersion} onClose={()=>setGroupDialog(null)} onChanged={row=>{if(row)setSelected(row);else void refreshSelected(selected.id);setRevision(n=>n+1)}} onLeft={()=>{setGroupDialog(null);setSelected(null);setRevision(n=>n+1);setNotice("You left the group.")}}/>}
     </main>
   );
 }

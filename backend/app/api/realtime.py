@@ -127,7 +127,19 @@ async def socket(ws: WebSocket, settings: AppSettings):
                     outgoing = asyncio.create_task(connection.queue.get())
                     payload = event["payload"]
                     cid = payload.get("conversation_id")
-                    if cid:
+                    if cid and event["type"] == "group.updated":
+                        member = await db.scalar(
+                            select(ConversationMember).where(
+                                ConversationMember.conversation_id == cid,
+                                ConversationMember.user_id == uid,
+                                ConversationMember.left_at.is_(None),
+                            )
+                        )
+                        event = {
+                            "type": "group.updated",
+                            "payload": {"conversation_id": cid, "active": member is not None},
+                        }
+                    elif cid:
                         member = await db.scalar(
                             select(ConversationMember).where(
                                 ConversationMember.conversation_id == cid,

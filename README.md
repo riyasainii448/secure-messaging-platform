@@ -2,7 +2,7 @@
 
 An original messaging demonstration for the Scaler SDE Full-Stack assignment.
 
-**Status:** Phase 5 adds authenticated WebSocket events, live messages, durable delivery/read receipts, typing, presence, and reconnect recovery to the existing persistent chat workspace. 134/134 backend tests and 39/39 Chrome browser tests passed. Group administration and deployment remain pending.
+**Status:** Phase 6 adds group creation, membership management, administrator roles and secure group history boundaries to the live messaging workspace. 150/150 backend tests and 41/41 Chrome browser tests passed. UI refinement, CI and deployment remain pending.
 
 ## Requirements
 - Node.js 20.9+ (22 available in the execution environment)
@@ -46,7 +46,7 @@ All four fictional accounts use the configured demo OTP (default `123456`).
 
 The seed creates 4 users, 10 directional contacts, 3 direct chats and 1 group, 10 memberships,
 15 messages and 25 per-recipient receipts (2 sent, 2 delivered, 21 read). It creates no sessions.
-The demo accounts can sign in, search contacts/conversations, add/remove contacts, create direct chats, and send and read persistent text messages in direct and existing group chats. Messages appear live over WebSocket and missed deliveries are recovered from SQLite after reconnect. A single check means sent; two checks mean delivered, with a distinct read color and accessible label. Group status represents all original recipients.
+The demo accounts can sign in, search contacts/conversations, add/remove contacts, create direct chats, and send and read persistent text messages in direct and group chats, create groups, rename groups, manage members, transfer administrator authority and leave groups. Messages appear live over WebSocket and missed deliveries are recovered from SQLite after reconnect. A single check means sent; two checks mean delivered, with a distinct read color and accessible label. Group status represents all original recipients.
 
 ## Demo safety
 Authentication and encryption are simulated by design. The shared configured demo OTP (example 123456)

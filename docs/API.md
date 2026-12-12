@@ -5,9 +5,7 @@ POST /api/auth/register, /api/auth/login, /api/auth/logout; GET /api/auth/me.
 Implemented directory REST: GET /api/users/search?q=; GET/POST /api/contacts; DELETE /api/contacts/{user_id}; GET /api/conversations; POST /api/conversations/direct; GET /api/conversations/{id}.
 
 Remaining proposed protected REST:
-PATCH /api/users/me; POST /api/conversations/groups;
-PATCH /api/conversations/{id}; GET/POST /api/conversations/{id}/members;
-DELETE /api/conversations/{id}/members/{user_id}.
+PATCH /api/users/me.
 GET /api/messages/{id}/receipts; GET /health.
 WebSocket /ws: authenticated session and exact Origin validation; event envelope type/request_id/payload.
 Client: message.send, message.delivered, message.read, typing.start/stop, reaction.set/remove.
@@ -15,7 +13,7 @@ Server: connection.ready, message.ack/new, receipt.updated, typing.updated, pres
 group.updated, reaction.updated, error.
 Persist before acknowledging; route only to authorized recipients.
 
-Implemented foundation: GET /health is public and returns 200 {status: ok, database: ready, schema_revision: 0001} only when the SQLite database is readable and at the expected revision; it returns 503 for unavailable/mismatched schema. CORS uses configured exact allowed origins. Directory and conversation-summary endpoints are implemented in Batch 3A; group management remains proposed. Durable messaging REST is implemented in Phase 4; realtime WebSocket, receipts and recovery are implemented in Phase 5.
+Implemented foundation: GET /health is public and returns 200 {status: ok, database: ready, schema_revision: 0001} only when the SQLite database is readable and at the expected revision; it returns 503 for unavailable/mismatched schema. CORS uses configured exact allowed origins. Directory and conversation-summary endpoints are implemented in Batch 3A; group management is implemented in Phase 6. Durable messaging REST is implemented in Phase 4; realtime WebSocket, receipts and recovery are implemented in Phase 5.
 
 ## Authentication contracts (Batch 2A, implemented)
 
@@ -86,3 +84,20 @@ Events are JSON `{type,payload}`. Client: `message.send` (conversation_id, clien
 - MessageView now includes aggregate `status` (`sent`, `delivered`, `read`); group status reaches delivered/read only after every original recipient reaches it.
 - Online means at least one connected socket, scoped to shared conversations; last disconnect writes last_seen_at. Typing is ephemeral, sent at bounded intervals by browser, cleared on stop/disconnect and expires locally after 5.5 seconds. Read is acknowledged when an open conversation is in a visible document.
 - Not a multi-instance broker or production security claim. Real E2EE and real identity verification are outside this assignment demo.
+
+## Group management (Phase 6)
+
+All routes require an authenticated session; mutations require trusted Origin. Group-only paths return 404 for direct chats or inactive/nonmembers. Active members can inspect the roster; only administrators can rename, add members, change roles or remove someone else. A member may leave on their own.
+
+| Method | Endpoint | Request | Response |
+| --- | --- | --- | --- |
+| POST | /api/conversations/groups | name, member_ids (1-49 unique other users) | 201 conversation summary |
+| PATCH | /api/conversations/{id} | name | 200 conversation summary |
+| GET | /api/conversations/{id}/members | none | 200 active roster |
+| POST | /api/conversations/{id}/members | user_id | 200 active roster |
+| PATCH | /api/conversations/{id}/members/{user_id} | role: admin or member | 200 active roster |
+| DELETE | /api/conversations/{id}/members/{user_id} | none | 204 (remove or leave) |
+
+Group names are trimmed, one line and 1-100 characters. Creator becomes admin. Capacity 50 active members. Duplicate adds, full group, and operations that would leave a non-empty group with no administrator return 409. A final administrator must promote another member before leaving; an empty group may remain stored without active membership. Roster item: `{user: PublicUser, role, joined_at}`; summaries add `joined_at` as the current membership epoch. Removed memberships are retained as historical rows with left_at, but no longer authorize list/history/send/receipt/typing. Re-add resets role to member and advances join timestamp strictly beyond previous history. Future sends account for equal-millisecond boundaries.
+
+`group.updated` socket event contains only `{conversation_id, active}`. Current members are notified; the removed user receives an invalidation with active=false, not group content. Reconnect revalidates selected group and its membership epoch. No migration is necessary because the existing schema supports memberships and roles.

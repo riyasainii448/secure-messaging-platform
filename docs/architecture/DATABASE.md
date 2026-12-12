@@ -88,3 +88,6 @@ initial creation; reruns do not update timestamps or overwrite user edits.
 Seed uses one transaction and reserved demo usernames plus stable seed:v1 message identifiers.
 If reserved usernames exist without all expected message markers, it refuses to proceed; a successful
 rerun inserts zero rows. The migration and seed command reproduce the dataset from a fresh database.
+
+## Phase 6 membership lifecycle
+Group writes serialize via the SQLite conversation-row update before checking live authority. The final admin cannot demote or leave a non-empty group without another active admin. Rejoining reuses the membership primary key, resets role and advances joined_at beyond existing messages; send timestamps respect active membership joins even within the same millisecond. Historical receipts remain attached to the original recipients. No schema change was required.

@@ -42,6 +42,7 @@ class ConversationSummary(BaseModel):
     avatar_url: str | None
     updated_at: int
     member_count: int
+    joined_at: int
     direct_peer: PublicUser | None
     last_message: MessagePreview | None
     unread_count: int

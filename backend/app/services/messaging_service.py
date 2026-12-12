@@ -62,7 +62,14 @@ async def history(
     stmt = (
         select(Message, User.display_name)
         .join(User, Message.sender_id == User.id)
-        .where(Message.conversation_id == conversation_id, Message.created_at >= member.joined_at)
+        .join(ConversationMember, ConversationMember.conversation_id == Message.conversation_id)
+        .where(
+            Message.conversation_id == conversation_id,
+            ConversationMember.user_id == owner_id,
+            ConversationMember.left_at.is_(None),
+            Message.created_at >= ConversationMember.joined_at,
+            ConversationMember.joined_at == member.joined_at,
+        )
     )
     if before_id is not None:
         stmt = stmt.where(Message.id < before_id)
@@ -85,6 +92,7 @@ async def send_message(
     member = await require_member(db, owner_id, conversation_id)
     if len(data.body) > maximum:
         raise DirectoryError(422, "Message exceeds the configured length limit")
+    original_joined_at = member.joined_at
     now = utc_now_ms()
     result = await db.execute(
         insert(Message)
@@ -100,7 +108,7 @@ async def send_message(
     created = result.rowcount == 1
     # Recheck membership in the write transaction before committing.
     await db.refresh(member)
-    if member.left_at is not None:
+    if member.left_at is not None or member.joined_at != original_joined_at:
         await db.rollback()
         raise DirectoryError(404, "Conversation not found")
     row = (
@@ -113,6 +121,15 @@ async def send_message(
         )
     ).one()
     message, name = row
+    if created:
+        latest_join = await db.scalar(
+            select(func.max(ConversationMember.joined_at)).where(
+                ConversationMember.conversation_id == conversation_id,
+                ConversationMember.left_at.is_(None),
+            )
+        )
+        now = max(now, latest_join or 0)
+        message.created_at = now
     if (
         message.conversation_id != conversation_id
         or message.body != data.body

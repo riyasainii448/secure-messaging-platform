@@ -11,7 +11,7 @@ export interface Contact { user: PublicUser; created_at: number }
 export interface MessagePreview { id: number; sender_id: number; body: string; created_at: number }
 export interface Conversation {
   id: number; type: "direct" | "group"; name: string | null; avatar_url: string | null;
-  updated_at: number; member_count: number; direct_peer: PublicUser | null;
+  updated_at: number; member_count: number; joined_at: number; direct_peer: PublicUser | null;
   last_message: MessagePreview | null; unread_count: number;
 }
 const BASE = (process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8000/api").replace(/\/+$/, "");

@@ -212,7 +212,7 @@ async def conversation_summaries(
         ).all()
     )
     results = []
-    for conv, _ in items:
+    for conv, joined_at in items:
         peers = [member for member in members[conv.id] if member.id != owner_id]
         peer = peers[0] if conv.type == "direct" and len(peers) == 1 else None
         preview = previews.get(conv.id)
@@ -224,6 +224,7 @@ async def conversation_summaries(
                 avatar_url=conv.avatar_url,
                 updated_at=conv.updated_at,
                 member_count=len(members[conv.id]),
+                joined_at=joined_at,
                 direct_peer=PublicUser.model_validate(peer) if peer else None,
                 last_message=MessagePreview.model_validate(preview) if preview else None,
                 unread_count=unread.get(conv.id, 0),

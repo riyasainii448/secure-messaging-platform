@@ -8,6 +8,7 @@ export type LiveEvent =
   | {type:"message.new";payload:Message}
   | {type:"receipt.updated";payload:{conversation_id:number;message_id:number;recipient_id:number;status:MessageStatus;message_status:MessageStatus}}
   | {type:"typing.updated";payload:{conversation_id:number;user_id:number;name:string;typing:boolean}}
+  | {type:"group.updated";payload:{conversation_id:number;active:boolean}}
   | {type:"presence.updated";payload:{user_id:number;online:boolean}};
 export type LiveConnection = ReturnType<typeof useRealtime>;
 

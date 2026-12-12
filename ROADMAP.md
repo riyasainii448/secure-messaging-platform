@@ -20,7 +20,7 @@ Estimated implementation budget: 24 hours including 2 hours contingency.
   - [x] Batch 3B: responsive frontend workspace, contact search/add/remove, direct chat selection, list previews and unread counts; 34/34 browser tests.
 - [x] Core messaging and durable history (3h)
 - [x] WebSockets, delivery/read/typing/presence (3h)
-- [ ] Group messaging and administration (2h)
+- [x] Group messaging and administration (2h)
 - [ ] Public-source UI research, detailed specification, interface integration (3h)
 - [ ] P1 reactions, dark mode and responsive refinement (2h)
 - [ ] Tests, approved CI and deployment preparation (3h)
@@ -125,3 +125,11 @@ Batch 1A created the scaffold. Batch 1B installed local dependencies and generat
 - Five new backend integration tests (real ASGI WebSocket, receipt ownership/monotonicity, group aggregate, session revocation, multi-device presence, pending recovery); full 134/134 passed. Ruff passed.
 - Full Chrome 39/39 passed (14 live and 25 mocked/foundation), including two-user delivered/read/typing/presence and deliberate connection interruption/recovery. Next.js production build, ESLint, TypeScript passed.
 - No dependency installation, CI, deployment, or credential changes. Test database disposable. Next approval: Phase 6 group creation and administration.
+
+### Phase 6 verification (2026-12-12)
+- Six group REST endpoints: create, rename, active roster, member add/remove/leave and admin changes. Group capacity 50; final-admin safeguards with serialized writes. No migration needed.
+- Group creation and details modals with searchable member picker, role labels, confirmation controls, responsive layout and live group invalidations. Removed members lose access; rejoin exposes only new history, including same-millisecond edge cases.
+- 16 new integration tests; full backend 150/150 passed, Ruff passed (existing upstream warning). Next.js production build, lint and TypeScript passed.
+- Full Chrome 41/41 passed (16 live, 25 mocked/foundation); three-user group lifecycle and narrow 320px modal. First run 40/41 hit legitimate authentication throttle; test now honors cooldown, rerun 41/41. No security setting changed.
+- Actual local seed DB verified read-only: original 4 users, 10 contacts, 4 conversations, 15 messages, 25 receipts; integrity ok and zero FK violations. No dependencies, CI or deployment changes.
+- Next: Phase 7 public-source interface research, detailed specification and original UI refinement/additional features, subject to approval.

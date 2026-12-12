@@ -12,3 +12,6 @@ The preview is replaced by paginated chronological history, date dividers, sende
 
 ## Phase 5 real-time workspace
 The existing original thread layout now shows connection status, live messages, single/double check with accessible Sent/Delivered/Read labels, direct peer online/offline presence and expiring typing notices. REST remains available if the WebSocket is temporarily unavailable; reconnect uses exponential backoff and recovers pending deliveries and recent history. Draft/retry state is still local to a selected thread and not retained across reload/navigation. No copied proprietary assets.
+
+## Phase 6 group workspace
+New group opens an accessible native modal with a name field, searchable contact/user picker, selection chips and create action. Existing groups expose Group details with roster and administrator labels; admin-only rename, member addition/removal and promotion/demotion controls; all members can leave. Destructive membership actions require a second confirmation. The final-admin rule is visible and enforced server-side. Live group updates refresh the list and selected details, removed users return to the conversation list, and changed join epochs remount history. Native dialog traps focus and Escape dismisses unless a write is in progress. The responsive layout is intentionally original.
