@@ -23,7 +23,7 @@ Estimated implementation budget: 24 hours including 2 hours contingency.
 - [x] Group messaging and administration (2h)
 - [x] Public-source UI research, detailed specification, interface integration (3h)
 - [x] P1 reactions, dark mode and responsive refinement (2h)
-- [ ] Tests, approved CI and deployment preparation (3h)
+- [x] Tests, approved CI and deployment preparation (3h)
 - [x] Debug contingency: fixed bootstrap transaction boundary, WebSocket malformed frames and prior UI issues.
 
 ## Checkpoint
@@ -149,3 +149,7 @@ Batch 1A created the scaffold. Batch 1B installed local dependencies and generat
 - Local backend 164/164 passed; Ruff and pip check passed. Chrome 43/43 passed (18 live, 25 mocked/foundation); production build, lint and TypeScript passed.
 - Prepared Dockerfiles, persistent-volume Compose stack, Caddy same-origin gateway, CI workflow, local container smoke script, deployment environment example, full traceability and eight editable diagram sources plus interview guide. YAML structural checks passed; Docker not installed locally. No public deployment or spending.
 - GitHub Actions configuration is approved; hosted CI status requires separate actual evidence. Hosted demo URL remains the final submission gate (Phase 9).
+
+### Phase 8 hosted CI verification
+- First public GitHub Actions run passed all 19 executed steps; failure-only logging was skipped. Verified logs: Linux 164 backend tests and 43 official Chromium tests passed; Compose images built, gateway REST/auth and WebSocket smoke succeeded, and message persisted after backend restart.
+- Tested code commit: `33a6b3222c5a0d054441f485c48277817ce6b770`. [CI run #1](https://github.com/riyasainii448/secure-messaging-platform/actions/runs/49006949694). Phase 8 is complete; Phase 9 public HTTPS hosting and submission link remain pending separate approval.

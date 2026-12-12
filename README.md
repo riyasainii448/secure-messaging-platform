@@ -2,7 +2,7 @@
 
 An original messaging demonstration for the Scaler SDE Full-Stack assignment.
 
-**Status:** Phase 8 local release candidate: 164/164 backend tests and 43/43 Chrome browser tests passed, production build/lint/types passed. CI and Compose configurations prepared; verify hosted CI and actual hosted deployment separately.
+**Status:** Phase 8 deployment-ready candidate: 164/164 backend tests and 43/43 Chrome tests passed locally; the [first GitHub Actions run](https://github.com/riyasainii448/secure-messaging-platform/actions/runs/49006949694) passed Linux backend/Chromium, build and container gateway/restart persistence checks. Public hosted deployment remains pending.
 
 ## Requirements
 - Node.js 20.9+ (22 available in the execution environment)

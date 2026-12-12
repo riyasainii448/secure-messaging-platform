@@ -65,3 +65,6 @@ Five real ASGI WebSocket/REST integration tests with disposable migrated SQLite:
 
 ## Phase 8 local release checks
 164/164 backend tests passed (including bootstrap seed/restart/no-seed, malformed WebSocket binary/oversize); Ruff and pip check passed; existing upstream deprecation warning. Fixed nested transaction in bootstrap from first regression failure. Full Chrome 43/43 passed in final 2.2-minute run: unread filter, actual in-app toast, persisted last-seen, placeholder labels, earlier multi-user flows. Frontend lint, TypeScript and production build passed. Static YAML parse/invariants passed; container stack not locally executed because Docker unavailable. CI configuration includes official Playwright Chromium, Compose config/build, HTTP/WS gateway smoke and backend restart persistence. Hosted CI results and deployment verification must be recorded separately; no cross-browser claim.
+
+### Hosted CI result
+[Run #1](https://github.com/riyasainii448/secure-messaging-platform/actions/runs/49006949694) tested commit `33a6b3222c5a0d054441f485c48277817ce6b770`: success. Logs verified Linux 164/164 backend tests (17.75s), official Chromium 43/43 (1.5m), Compose build/start, gateway authentication/HTTP/WS, and persisted message after restart. No public service deployed; container verification used disposable local CI stack.
