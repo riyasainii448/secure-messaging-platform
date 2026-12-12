@@ -1,0 +1,38 @@
+# Testing plan
+Batch 1B static checks: frontend lint and TypeScript check passed; backend Ruff and import checks passed; pip check passed. At Batch 1B no application test cases or service startup had been run. Playwright browser binaries are not installed.
+
+Batch 1C: 42 database test cases passed (actual migration, downgrade/re-upgrade, schema drift, SQLite pragmas, relational constraints, ORM relationships, receipt/reaction integrity, cascades, rollback and persistence). At Batch 1C, no API, WebSocket, browser or deployed-service tests had run.
+
+Batch 1D: 48/48 backend tests passed (including 6 readiness/CORS tests); 2/2 Playwright smoke tests passed using the already-installed Chrome. Next.js production build and live API/UI HTTP checks passed. One upstream OpenTelemetry deprecation warning remains. No authentication, messaging, WebSocket, cross-browser or deployment tests yet.
+- Unit/integration: auth, contacts, membership checks, unique direct pair and idempotency.
+- Database: foreign keys, duplicate constraints, rollback, migrations and reopen persistence.
+- WebSocket: unauthorized/expired connections, scoped routing, typing expiry, reconnect, receipts.
+- UI: independently authenticated Alice, Bob, Charlie; direct/group send, reload, status progression.
+- Responsive: mobile, tablet, desktop; light/dark contrast and overflow.
+- Release: durable storage after restart, no confidential demo data.
+CI is planned but not configured. Approval required before creating workflow files or enabling Actions.
+
+## Batch 2A
+42 new backend authentication tests passed using isolated migrated SQLite and ASGI HTTP clients. Full backend regression: 90/90 passed, one existing upstream OpenTelemetry deprecation warning.
+Covers normalized identifiers, invalid inputs, wrong OTP, atomic duplicates (including concurrency),
+hashed token persistence, login/session rotation, separate sessions, invalid and expired tokens,
+logout revocation, database reopen, trusted Origin, secure cookie settings and rate-limit bounds.
+Live Uvicorn HTTP authentication flow passed against a temporary database; real project DB unchanged.
+
+## Batch 2B
+10 new seed tests passed: exact counts, canonical direct pairs, group membership/administrator,
+per-recipient chronology, identical repeat snapshot, existing data preservation, collision refusal,
+transaction rollback, and authentication of all four seed users.
+Actual local migration revision 0001 database seeded and verified twice with no second-run changes.
+Full backend suite: 100/100 passed; lint/format passed; existing upstream deprecation warning.
+
+## Batch 2C-2 / 2D
+Overlay integrated into restored Windows source. Production Next.js build, lint and TypeScript
+passed. Backend 100/100 passed (existing OpenTelemetry deprecation warning). 30/30 Chrome
+Playwright tests passed: 5 actual auth journeys using a migrated/seeded disposable database,
+25 mocked contract/foundation flows including widths 320,390,640,768,1024,1440 and keyboard.
+The first browser run passed all tests but Windows file cleanup failed after server shutdown.
+The cleanup handling was corrected and the complete test runner subsequently exited 0.
+Run from backend via python -m scripts.auth_ui_smoke with PLAYWRIGHT_BROWSER_CHANNEL=chrome
+after building frontend. It does not use or modify the actual local database. Other browser engines
+and full messaging runtime are pending. No Playwright browser download required for this run.

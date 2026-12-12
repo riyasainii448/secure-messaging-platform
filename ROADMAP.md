@@ -1,0 +1,90 @@
+# Project roadmap and checkpoint
+Priority: P0 required, P1 selected enhancements, P2 deferred bonuses.
+Estimated implementation budget: 24 hours including 2 hours contingency.
+
+## Phase 1: Foundation (2h)
+- [x] Batch 1A: create isolated scaffold, manifests, configuration and initial docs.
+- [x] Batch 1B: dependencies installed; resolved versions, dependency tree and static checks verified.
+- [x] Batch 1C: eight database models, SQLite engine, Alembic revision 0001, local initialized database, 42 passing database tests.
+- [x] Batch 1D: health endpoint, successful Next.js production build, live localhost smoke, 48 backend tests and 2 Chrome tests. Phase 1 accepted.
+ 
+## Remaining milestones
+- [x] Authentication and sample users (2h)
+  - [x] Batch 2A: backend registration, login/logout, profile lookup, session expiry/revocation and verification.
+  - [x] Batch 2B: idempotent fictional seed data, real local database initialized with samples, full 100/100 backend regression.
+  - [x] Batch 2C-1: public-source UI research and original auth/design specification.
+  - [x] Batch 2C-2: original responsive frontend authentication integrated with existing FastAPI.
+  - [x] Batch 2D: complete authentication acceptance, 100 backend and 30 browser tests; isolated database.
+- [ ] Contacts and conversation list (2h)
+- [ ] Core messaging and durable history (3h)
+- [ ] WebSockets, delivery/read/typing/presence (3h)
+- [ ] Group messaging and administration (2h)
+- [ ] Public-source UI research, detailed specification, interface integration (3h)
+- [ ] P1 reactions, dark mode and responsive refinement (2h)
+- [ ] Tests, approved CI and deployment preparation (3h)
+- [ ] Debug contingency (2h)
+
+## Checkpoint
+GitHub connector read only; no existing remote branch/commits verified. Local .git is untouched.
+Batch 1A created the scaffold. Batch 1B installed local dependencies and generated lockfiles; no CI configuration, commits, pushes, service startup or deployment.
+
+### Batch 1B verification (2026-12-12)
+- Node 22.17.0 / npm 10.9.2; frontend npm install successful, lockfile v3.
+- Python 3.10.0 isolated venv; 40 packages recorded in backend/requirements.lock.txt.
+- Frontend dependency tree exits 0, lint and typecheck pass; backend pip check, imports, Ruff pass.
+- ESLint 10 trial conflicts with Next's import, React and accessibility plugins; restored exact ESLint 9.39.5 with strict peers. npm reports this dev-tool version deprecated.
+- npm lists three extraneous entries (@emnapi/runtime, @img/sharp-wasm32, tslib); no invalid peer dependencies remain.
+- At end of Batch 1B database and browser/runtime tests had not run.
+
+### Batch 1C verification (2026-12-12)
+- Initial Alembic migration created eight business tables plus alembic_version; revision 0001.
+- 42/42 database tests passed; Alembic check reports no pending upgrade operations.
+- Local SQLite initialized, integrity check ok, no FK violations, no user/message seed data.
+- Ruff lint and format checks passed.
+- At end of Batch 1C APIs, authentication, startup, browser tests and CI were pending.
+
+### Batch 1D verification (2026-12-12)
+- /health verified 200 for migrated DB, 503 for missing/stale revision; allowed/disallowed origin tests passed.
+- 48/48 backend tests (42 database + 6 API/CORS), one upstream OpenTelemetry deprecation warning.
+- Next.js 16.5.1 production build completed; local Next and Uvicorn responded on ports 3000, 8000.
+- 2/2 real Chrome Playwright tests: live backend ready and simulated network failure.
+- Reusable backend/scripts/foundation_smoke.py starts/stops only its own two services; no browser download or CI.
+- Authentication and seed users are next, subject to approval.
+
+### Batch 2A verification (2026-12-12)
+- Implemented POST /api/auth/register, POST /api/auth/login, GET /api/auth/me, POST /api/auth/logout.
+- Tested 42 new authentication cases against isolated migrated SQLite databases; full backend regression 90/90 passed.
+- Live localhost Uvicorn smoke: registration, cookie session, lookup, logout, rejected session and login.
+- Username lower-case ASCII; phone international format; avatar path limited to first-party presets.
+- 32-byte random session secret; SHA-256 hash in SQLite; HttpOnly, SameSite=Lax, host-only cookie;
+  Secure outside development/test. Server expiry, revocation and current-cookie rotation.
+- Auth writes check Origin for cookie requests; bounded process-local throttling.
+- Shared demo OTP is intentionally not real verification. No confidential usage.
+- Project DB remains empty. No frontend changes, seed data, installs, CI, GitHub or deployment.
+
+### Batch 2B verification (2026-12-12)
+- Local seed command: python -m scripts.seed_demo from backend after migrations.
+- 4 fictional users, 10 contacts, 4 conversations (3 direct/1 group), 10 members, 15 messages,
+  25 receipts, zero sessions/reactions. Integrity and FK checks passed.
+- Actual local seed command executed twice; row snapshots identical after second run, 0 inserted.
+- 10 new tests; all four seeded accounts authenticated in isolated migrated databases.
+- Full backend regression: 100/100 passed, existing upstream deprecation warning.
+- No frontend/onboarding implementation, installs, GitHub writes, CI or deployment.
+
+### Batch 2C-1 (2026-12-12)
+- Official desktop, Android product gallery and privacy-setting public visuals inspected;
+  official registration, profiles, groups, composer, receipts, settings and linked device docs reviewed.
+- Apple App Store gallery failed in browser; iOS/onboarding visual evidence limited.
+- Added docs/research/UI_REFERENCE_RESEARCH.md and docs/design/AUTH_UI_SPEC.md; revised
+  docs/design/DESIGN_SYSTEM.md with proposed dimensions, states, tokens, breakpoints and acceptance.
+- Ten core text/button contrast combinations calculated; all >=4.5:1.
+- No frontend or backend code edited; no assets copied. Next gate: approve proposed original auth UI.
+
+### Batch 2C-2 / 2D verification (2026-12-12)
+- Original Windows workspace restored; Library overlay materialized, 24 files integrated; three overwritten originals backed up outside project.
+- Existing backend, migration 0001, seed data, dependencies and package lock retained.
+- Production build, lint, TypeScript: pass. Backend full regression: 100/100.
+- Chrome Playwright: 30/30 passed, including 5 live API journeys against a disposable migrated/seeded SQLite database and 25 contract/foundation cases.
+- A first successful browser run had a transient Windows temporary database deletion error; runner now waits for Windows file handles and reports deferred cleanup if needed. Rerun exited 0, no cleanup warning.
+- No external DB credentials required. No GitHub, CI or deployment changes.
+- Contacts/conversation APIs, durable messaging, WebSocket and groups are the next milestones.

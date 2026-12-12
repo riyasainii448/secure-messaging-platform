@@ -1,0 +1,12 @@
+erDiagram
+  USERS ||--o{ SESSIONS : owns
+  USERS ||--o{ CONTACTS : adds
+  USERS ||--o{ CONTACTS : listed_as
+  USERS ||--o{ CONVERSATION_MEMBERS : joins
+  CONVERSATIONS ||--o{ CONVERSATION_MEMBERS : contains
+  CONVERSATIONS ||--o{ MESSAGES : stores
+  USERS ||--o{ MESSAGES : sends
+  MESSAGES ||--o{ MESSAGE_RECEIPTS : has
+  USERS ||--o{ MESSAGE_RECEIPTS : acknowledges
+  MESSAGES ||--o{ MESSAGE_REACTIONS : receives
+  USERS ||--o{ MESSAGE_REACTIONS : reacts

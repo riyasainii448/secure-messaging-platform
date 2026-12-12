@@ -1,0 +1,10 @@
+flowchart LR
+  A[Browser A] --> F[Next.js]
+  B[Browser B] --> F
+  F <-->|HTTPS REST| R[FastAPI REST]
+  F <-->|WSS| W[WebSocket Gateway]
+  R --> S[Business Services]
+  W --> S
+  S --> C[Connection Manager]
+  S --> O[SQLAlchemy]
+  O --> DB[(SQLite)]
