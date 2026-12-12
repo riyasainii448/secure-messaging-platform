@@ -121,3 +121,13 @@ phones. Keep page scrollable with virtual keyboard and landscape. No input hidde
 
 Implementation gate: user approves this specification first. No installation, CI, commit, push
 or deployment by approval of UI implementation alone.
+
+
+## Current onboarding refinement (2026-12-13)
+This section supersedes conflicting historical proposal details above.
+- The public homepage lives at /; Get started opens /register. The guest form renders immediately while session restoration happens asynchronously. A valid existing session redirects to /chats; an unavailable API does not hide the form. Actual registration/sign-in reports server errors, and /chats always requires authenticated session data.
+- Registration defaults to the international phone-number method; username and an optional secondary identifier remain supported. Three stages: identifier, verification code, profile with live name preview and six preset avatars or initials.
+- A fixed verification code (default 123456) is checked by the server during account creation; the intermediate step does not claim SMS delivery or completed verification. No real identity proof or E2EE.
+- Light is the initial appearance even when the OS uses dark. A user-selected light/dark/system preference remains persisted and synchronized.
+- Original welcoming chat preview, clear progress, generous touch targets, keyboard support, and plain product language. The fixed verification and lack of E2EE remain candidly disclosed, with no app-wide demo branding.
+- Conversation list updates retain visible rows during background event refreshes; explicit search or tab changes still indicate loading.

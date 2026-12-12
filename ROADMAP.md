@@ -165,3 +165,10 @@ Batch 1A created the scaffold. Batch 1B installed local dependencies and generat
 - Added a shared public navigation, responsive menu, English-only language selector, original plant call-to-action and photo-led homepage.
 - Added mock Help with local search, a playful Blog, Developers attribution and Mission page. Original generated photos and CSS illustrations; no copied Signal assets or exact branded interface.
 - Production build, ESLint, TypeScript and four targeted Playwright Chrome tests passed. Existing server on port 3000 was preserved; used port 3100 for production-browser verification. No backend changes, deployment or cost.
+
+### Phone-first onboarding and interface refinement (2026-12-13)
+- Reread all four assignment pages. Immediate public signup, mobile-number default, username alternative, fixed verification code, profile setup/avatar and authenticated workspace; sign-in forms do not block on session lookup. Existing session/route guards retained.
+- New appearance default Light, explicit saved Dark/System preserved. Removed app-wide demonstration branding, kept accurate fixed-code/no-E2EE disclosure and seeded sample labels. Refined onboarding typography, progress and original conversation preview.
+- Exact phone contact search guidance; fixed conversation list flicker on background refresh and reselecting current tab.
+- Final backend 164/164 and full Chrome 49/49 passed locally, lint, typecheck, Ruff and production build passed. Two newly registered accounts demonstrated contact discovery, messaging and history after sign-in. New 700ms delayed refresh and slow session tests pass. No production DB, new dependency or workflow changes.
+- All core feature categories implemented; optional attachments, quoted replies, disappearing messages and expanded shortcuts deferred. Hosting and verification of public URL remain the only required submission gate, pending approval.

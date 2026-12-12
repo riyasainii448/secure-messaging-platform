@@ -5,7 +5,9 @@ import { useSession } from "./use-session";
 
 export function SessionGate({ children, entry = false }: { children?: ReactNode; entry?: boolean }) {
   const { state, retry } = useSession(entry ? "entry" : "guest");
-  if (state.kind === "anonymous") return <>{children}</>;
+  // Public forms must not depend on a successful session lookup.
+  // The protected chats route still verifies the cookie before revealing data.
+  if (!entry || state.kind === "anonymous") return <>{children}</>;
   return (
     <AuthFrame>
       {state.kind === "error" ? <>

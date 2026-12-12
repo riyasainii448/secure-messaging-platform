@@ -4,7 +4,7 @@ test.describe("polished messaging features",()=>{
   test.skip(process.env.TEST_AUTH_LIVE!=="1"||process.env.TEST_AUTH_ISOLATED_DB!=="1","Requires disposable migrated backend");
   async function login(p:Page,user:string){
     await p.goto("/login");await p.getByRole("textbox",{name:"Username",exact:true}).fill(`demo_${user}`);
-    await p.getByRole("textbox",{name:"Demo code"}).fill(process.env.TEST_DEMO_OTP??"123456");
+    await p.getByRole("textbox",{name:"Verification code"}).fill(process.env.TEST_DEMO_OTP??"123456");
     const response=p.waitForResponse(r=>r.url().endsWith("/api/auth/login")&&r.request().method()==="POST");
     await p.getByRole("button",{name:"Sign in",exact:true}).click();
     if((await response).status()===429){await expect(p.getByRole("button",{name:"Sign in",exact:true})).toBeEnabled({timeout:65000});await p.getByRole("button",{name:"Sign in",exact:true}).click()}

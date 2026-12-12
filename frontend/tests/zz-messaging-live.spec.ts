@@ -5,7 +5,7 @@ test.describe("durable messaging with isolated database", () => {
   async function open(page:Page, user:string, peer:string){
     await page.goto("/login");
     await page.getByRole("textbox",{name:"Username",exact:true}).fill(`demo_${user}`);
-    await page.getByRole("textbox",{name:"Demo code"}).fill(process.env.TEST_DEMO_OTP??"123456");
+    await page.getByRole("textbox",{name:"Verification code"}).fill(process.env.TEST_DEMO_OTP??"123456");
     await page.getByRole("button",{name:"Sign in",exact:true}).click();
     await page.getByRole("list",{name:"Conversations"}).getByRole("button",{name:new RegExp(peer)}).click();
     await expect(page.getByRole("button",{name:"Refresh messages"})).toBeEnabled();

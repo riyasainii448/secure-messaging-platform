@@ -9,13 +9,13 @@ import { AuthFrame, ErrorNotice } from "./auth-frame";
 import { Avatar, AVATARS, CodeField, Field, IdentifierFields, ModeSelector } from "./fields";
 import { useCooldown } from "./use-cooldown";
 
-const STEPS = ["Identifier", "Demo code", "Profile"];
+const STEPS = ["Phone / username", "Verification", "Profile"];
 type Step = 1 | 2 | 3;
 
 export function RegisterForm() {
   const router = useRouter();
   const [step, setStep] = useState<Step>(1);
-  const [mode, setMode] = useState<IdentifierMode>("username");
+  const [mode, setMode] = useState<IdentifierMode>("phone_number");
   const [both, setBoth] = useState(false);
   const [username, setUsername] = useState("");
   const [phone, setPhone] = useState("");
@@ -61,7 +61,7 @@ export function RegisterForm() {
       router.replace("/chats");
     } catch (error) {
       if (error instanceof AuthError) {
-        if (error.status === 401) go(2, { otp: "Incorrect demo code. Try again." });
+        if (error.status === 401) go(2, { otp: "Incorrect verification code. Try again." });
         else if (error.status === 409) go(1, {}, "This identifier is already registered. Edit it or sign in.");
         else if (error.status === 422) {
           const fields = error.fields;
@@ -84,8 +84,8 @@ export function RegisterForm() {
       <ol className="stepper" aria-label="Registration progress">
         {STEPS.map((title, i) => <li key={title} aria-current={i + 1 === step ? "step" : undefined} className={i + 1 <= step ? "reached" : ""}><span>{i + 1 < step ? <Check size={14} aria-hidden="true" /> : i + 1}</span>{title}</li>)}
       </ol>
-      <div className="intro"><h1 id="registration-title" tabIndex={-1}>{step === 1 ? "Create your account" : step === 2 ? "Enter your demo code" : "Set up your profile"}</h1>
-        <p>{step === 1 ? "Choose how you want to be identified." : step === 2 ? "This code is checked when your account is created." : "Give your fictional account a name and optional avatar."}</p></div>
+      <div className="intro"><h1 id="registration-title" tabIndex={-1}>{step === 1 ? "Create your account" : step === 2 ? "Enter your verification code" : "Set up your profile"}</h1>
+        <p>{step === 1 ? "Enter your mobile number to get started, or use a username instead." : step === 2 ? "Enter the six-digit verification code to continue." : "Choose how friends will see you. Add your name and pick a profile picture."}</p></div>
       <form className="auth-form" onSubmit={submit} noValidate>
         {step === 1 && <>
           <ModeSelector mode={mode} setMode={(value) => { setMode(value); setErrors({}); }} />
@@ -94,9 +94,9 @@ export function RegisterForm() {
             Also add {mode === "username" ? "a phone number" : "a username"} (optional)</label>
         </>}
         {step === 2 && <>
-          <div className="identifier-summary"><span>{identity.username ?? identity.phone_number}</span><button type="button" onClick={() => go(1)}>Edit</button></div>
+          <div className="identifier-summary"><span>{identity.phone_number ?? identity.username}</span><button type="button" onClick={() => go(1)}>Edit</button></div>
           <CodeField otp={otp} setOtp={setOtp} error={errors.otp} />
-          <p className="field-hint">No verification message or call is sent.</p>
+
         </>}
         {step === 3 && <>
           <div className="profile-preview"><Avatar name={name || "New user"} path={avatar} size={64} /><div><strong>{name.trim() || "Your display name"}</strong><p className="muted">Your profile preview</p></div></div>

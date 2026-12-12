@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --canvas: #f7f8fa;
   --surface: #fff;
   --accent: #4268d9;
@@ -216,7 +216,7 @@ h2 { font-size: 20px; line-height: 1.3; font-weight: 650; margin: 0 0 10px; }
 
 /* Phase 7: original theme-aware palette and refined layout. */
 :root { --canvas:light-dark(#f7f8fa,#171a21); --surface:light-dark(#ffffff,#20242d); --accent:light-dark(#4268d9,#89a4ff); --accent-ink:light-dark(#ffffff,#171a21); --text:light-dark(#20252e,#f0f3f8); --muted:light-dark(#596371,#a5adba); --border:light-dark(#e1e5ec,#343b48); --error:light-dark(#b32635,#ff9ca3); --tint:light-dark(#edf1fd,#2b354f); --rail:light-dark(#eef1f8,#181d27); --sidebar:light-dark(#f8f9fc,#1b2029); --select:light-dark(#e4e9f7,#303b58); --input-border:light-dark(#bdc5d2,#515d70); --incoming:light-dark(#eef1f5,#303642); --outgoing:light-dark(#dde8ff,#29447d); --button-text:light-dark(#29447d,#bdcbff); --danger-surface:light-dark(#fff3f4,#42282d); --danger-border:light-dark(#e8b9bf,#79434b); --avatar-bg:light-dark(#dde8ff,#394b70); --group-bg:light-dark(#e3dbf5,#413558); --group-text:light-dark(#635196,#d6c5ff); --read:light-dark(#244b9e,#b1e5ff); }
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-theme=system]{color-scheme:light dark}:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 .chat-workspace,.conversation-pane,.workspace-profile,.contact-row,.workspace-search,.composer-row textarea,.group-dialog,.group-dialog header,.group-dialog input:not([type=checkbox]):not([type=radio]),.art-card {background:var(--surface);color:var(--text)}
 .workspace-rail{background:var(--rail)}.conversation-sidebar,.message-composer,.group-person,.group-roster li{background:var(--sidebar)}
 .workspace-rail button[aria-pressed=true],.conversation-row:hover,.conversation-row.selected,.workspace-icon:hover:not(:disabled){background:var(--select);color:var(--button-text)}
@@ -246,3 +246,30 @@ textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media(max-width:760px){.workspace-toast{right:12px;bottom:72px}.conversation-filters button{min-height:40px}}
 
 .identity-brand,.mobile-brand,.desktop-brand{color:var(--text)}
+
+/* Onboarding: a calm, readable form and a welcoming conversation preview. */
+.auth-shell {background:var(--surface)}
+.auth-content {max-width:460px}
+.auth-content h1 {font-size:clamp(28px,4vw,36px);line-height:1.15;font-weight:730;letter-spacing:-.035em}
+.auth-content .intro {margin-bottom:26px}
+.auth-form {gap:20px}
+.auth-form .field input {min-height:54px;border-radius:14px}
+.auth-form .primary-button {min-height:54px;border-radius:14px;box-shadow:0 5px 14px #4268d928}
+.auth-form .code-input {font-size:24px;letter-spacing:.36em;padding:12px 16px;font-weight:650}
+.registration-top {margin-bottom:22px}
+.stepper {padding:12px 10px;border-radius:14px;background:var(--canvas);gap:8px}
+.stepper li {font-size:11px;line-height:1.3}
+.stepper li span {width:26px;height:26px}
+.profile-preview {padding:16px;background:var(--tint);border-color:var(--border)}
+.avatar-option {transition:background .15s,border-color .15s;min-height:82px}
+.avatar-option:hover {border-color:var(--accent)}
+.art-card strong {font-size:14px;line-height:1.35;font-weight:600}
+.art-card small {display:flex;gap:4px;align-items:center;font-size:11px;color:var(--muted)}
+@media(min-width:1024px) {
+  .identity-panel {background:light-dark(linear-gradient(150deg,#eef5ff,#dbe8fb 72%,#eaf4fc),linear-gradient(150deg,#27354d,#1f2b43));}
+  .identity-content h2 {font-size:clamp(30px,3vw,42px)}
+  .message-art {max-width:355px}
+  .art-card {min-height:82px;box-shadow:0 10px 28px #233f7315}
+  .auth-side {padding:38px clamp(30px,5vw,78px)}
+}
+@media(max-width:360px) {.stepper{padding:10px 6px}.stepper li{font-size:10px}.stepper li span{width:22px;height:22px}}

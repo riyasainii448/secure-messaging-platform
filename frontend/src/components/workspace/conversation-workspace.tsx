@@ -79,7 +79,8 @@ export function ConversationWorkspace({ profile: initialProfile }: { profile: Pr
   useEffect(() => {
     const controller = new AbortController();
     const run = async () => {
-      setLoading(true); setLoadError("");
+      // Preserve the visible conversation list while background events refresh it.
+      setLoadError("");
       try {
         if (tab === "chats") {
           const rows = await directoryApi.conversations(query, controller.signal);
@@ -111,7 +112,8 @@ export function ConversationWorkspace({ profile: initialProfile }: { profile: Pr
     catch(error){if(error instanceof AuthError&&error.status===404){setSelected(current=>current?.id===cid?null:current);setGroupDialog(null);setNotice("You are no longer a member of this group.")}}
   }
   function switchTab(next: "chats" | "contacts") {
-    setTab(next); setQuery(""); setUnreadOnly(false); setSelected(null); setNotice(""); setActionError(""); setLoading(true);
+    if (next !== tab || query) setLoading(true);
+    setTab(next); setQuery(""); setUnreadOnly(false); setSelected(null); setNotice(""); setActionError("");
   }
   function newChat() {
     switchTab("contacts");
@@ -129,7 +131,7 @@ export function ConversationWorkspace({ profile: initialProfile }: { profile: Pr
   function openDirect(person: PublicUser) {
     void act(async () => {
       const item = await directoryApi.direct(person.id);
-      setTab("chats"); setQuery(""); setSelected(item); setRevision((value) => value + 1);
+      setLoading(true); setTab("chats"); setQuery(""); setSelected(item); setRevision((value) => value + 1);
     });
   }
   function selectConversation(item: Conversation) {
@@ -169,11 +171,11 @@ export function ConversationWorkspace({ profile: initialProfile }: { profile: Pr
         <button type="button" aria-label="Settings" title="Settings" onClick={()=>setGroupDialog("settings")}><Settings size={23} aria-hidden="true"/><span>Settings</span></button>
       </nav>
       <aside className="conversation-sidebar" aria-label="Conversation workspace">
-        <header className="sidebar-header"><div><p className="workspace-kicker">MESSAGING DEMO</p><h1>{tab === "chats" ? "Chats" : "Contacts"}</h1></div>
+        <header className="sidebar-header"><div><p className="workspace-kicker">YOUR CONVERSATIONS</p><h1>{tab === "chats" ? "Chats" : "Contacts"}</h1></div>
           <div className="sidebar-actions"><button className="workspace-icon" type="button" aria-label="New group" title="New group" onClick={()=>setGroupDialog("create")}><UsersRound size={23} aria-hidden="true"/></button><button className="workspace-icon" type="button" aria-label="New chat" title="New chat" onClick={newChat}><MessageSquarePlus size={23} aria-hidden="true" /></button></div>
         </header>
         <div className="workspace-search"><Search size={18} aria-hidden="true" />
-          <input ref={input} aria-label={tab === "chats" ? "Search conversations" : "Search contacts and users"} placeholder={tab === "chats" ? "Search conversations" : "Search by name or username"} value={query} onChange={(e) => { setLoading(true); setQuery(e.target.value); }} />
+          <input ref={input} aria-label={tab === "chats" ? "Search conversations" : "Search contacts and users"} placeholder={tab === "chats" ? "Search conversations" : "Search by name, username or phone"} value={query} onChange={(e) => { setLoading(true); setQuery(e.target.value); }} />
           {query && <button className="workspace-icon" type="button" aria-label="Clear search" onClick={() => { setLoading(true); setQuery(""); input.current?.focus(); }}><X size={18} aria-hidden="true" /></button>}
         </div>
         {tab==="chats"&&<div className="conversation-filters" aria-label="Conversation filters"><button type="button" aria-pressed={!unreadOnly} onClick={()=>setUnreadOnly(false)}>All</button><button type="button" aria-pressed={unreadOnly} onClick={()=>setUnreadOnly(true)}>Unread</button></div>}
@@ -217,11 +219,11 @@ export function ConversationWorkspace({ profile: initialProfile }: { profile: Pr
             setRevision(n=>n+1);
           }} />
         </> : <div className="conversation-empty"><span className="empty-icon"><MessageCircle size={48} aria-hidden="true" /></span><h2>Select a conversation</h2><p>Choose a chat or start a conversation with a contact.</p><button type="button" className="workspace-small-button" onClick={newChat}>Find a contact <ChevronRight size={16} aria-hidden="true" /></button></div>}
-        <div className="workspace-disclaimer">Demonstration only · Messages are not end-to-end encrypted.</div>
+        <div className="workspace-disclaimer">Messages are not end-to-end encrypted.</div>
       </section>
       {toast&&<aside className="workspace-toast" role="status"><span>{toast.text}</span><button type="button" aria-label="Dismiss notification" onClick={()=>setToast(null)}><X size={18}/></button></aside>}
       {groupDialog==="settings"&&<SettingsDialog profile={profile} onSaved={setProfile} onClose={()=>setGroupDialog(null)}/>}
-      {groupDialog==="create"&&<CreateGroup onClose={()=>setGroupDialog(null)} onCreated={row=>{setGroupDialog(null);setTab("chats");setQuery("");setSelected(row);setRevision(n=>n+1)}}/>}
+      {groupDialog==="create"&&<CreateGroup onClose={()=>setGroupDialog(null)} onCreated={row=>{setGroupDialog(null);if(tab!=="chats"||query)setLoading(true);setTab("chats");setQuery("");setSelected(row);setRevision(n=>n+1)}}/>}
       {groupDialog==="details"&&selected?.type==="group"&&<GroupDetails key={selected.id} conversation={selected} ownerId={profile.id} version={groupVersion} onClose={()=>setGroupDialog(null)} onChanged={row=>{if(row)setSelected(row);else void refreshSelected(selected.id);setRevision(n=>n+1)}} onLeft={()=>{setGroupDialog(null);setSelected(null);setRevision(n=>n+1);setNotice("You left the group.")}}/>}
     </main>
   );

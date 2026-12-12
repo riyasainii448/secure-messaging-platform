@@ -14,8 +14,10 @@ from scripts.foundation_smoke import BACKEND, FRONTEND, require_free_port, wait_
 
 
 def main() -> None:
-    require_free_port(3000)
-    require_free_port(8000)
+    frontend_port = int(os.environ.get("TEST_FRONTEND_PORT", "3000"))
+    backend_port = int(os.environ.get("TEST_BACKEND_PORT", "8000"))
+    require_free_port(frontend_port)
+    require_free_port(backend_port)
     node = shutil.which("node")
     if not node:
         raise RuntimeError("Node.js is unavailable")
@@ -25,9 +27,9 @@ def main() -> None:
             "APP_ENV": "test",
             "DEMO_OTP": "123456",
             "NEXT_TELEMETRY_DISABLED": "1",
-            "NEXT_PUBLIC_API_BASE": "http://localhost:8000/api",
-            "ALLOWED_ORIGINS": '["http://localhost:3000"]',
-            "TEST_BASE_URL": "http://localhost:3000",
+            "NEXT_PUBLIC_API_BASE": f"http://localhost:{backend_port}/api",
+            "ALLOWED_ORIGINS": f'["http://localhost:{frontend_port}"]',
+            "TEST_BASE_URL": f"http://localhost:{frontend_port}",
             "TEST_AUTH_LIVE": "1",
             "TEST_AUTH_ISOLATED_DB": "1",
             "TEST_DEMO_OTP": "123456",
@@ -53,7 +55,7 @@ def main() -> None:
                     "--host",
                     "127.0.0.1",
                     "--port",
-                    "8000",
+                    str(backend_port),
                 ],
                 BACKEND,
             ),
@@ -65,7 +67,7 @@ def main() -> None:
                     "--hostname",
                     "127.0.0.1",
                     "--port",
-                    "3000",
+                    str(frontend_port),
                 ],
                 FRONTEND,
             ),
@@ -84,9 +86,9 @@ def main() -> None:
                         )
                     )
             with httpx.Client(timeout=5, trust_env=False) as client:
-                health = wait_until_ready(client, "http://127.0.0.1:8000/health", processes[0])
+                health = wait_until_ready(client, f"http://127.0.0.1:{backend_port}/health", processes[0])
                 assert health.json()["database"] == "ready"
-                wait_until_ready(client, "http://127.0.0.1:3000", processes[1])
+                wait_until_ready(client, f"http://127.0.0.1:{frontend_port}", processes[1])
             subprocess.run(
                 [
                     node,

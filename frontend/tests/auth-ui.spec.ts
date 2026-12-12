@@ -11,7 +11,7 @@ async function contract(page: Page, options: ContractOptions = {}) {
   await page.route("**/api/auth/**", async (route) => {
     const url = new URL(route.request().url());
     const path = url.pathname.split("/").at(-1)!;
-    const headers = { "access-control-allow-origin": "http://localhost:3000",
+    const headers = { "access-control-allow-origin": (process.env.TEST_BASE_URL ?? "http://localhost:3000"),
       "access-control-allow-credentials": "true", "access-control-allow-methods": "GET,POST,OPTIONS",
       "access-control-allow-headers": "content-type", "access-control-expose-headers":"retry-after" };
     if (route.request().method() === "OPTIONS") { await route.fulfill({ status: 204, headers }); return; }
@@ -39,7 +39,7 @@ async function contract(page: Page, options: ContractOptions = {}) {
     } else await route.fulfill({ status: 404, headers });
   });
   // Mocked authentication does not establish an actual backend session.
-  await page.route('**/api/conversations**', (route) => route.fulfill({ status: 200, json: [], headers: { 'access-control-allow-origin': 'http://localhost:3000', 'access-control-allow-credentials': 'true' } }));
+  await page.route('**/api/conversations**', (route) => route.fulfill({ status: 200, json: [], headers: { 'access-control-allow-origin': (process.env.TEST_BASE_URL ?? "http://localhost:3000"), 'access-control-allow-credentials': 'true' } }));
   return { requests, options };
 }
 async function signInForm(page: Page) {
@@ -48,15 +48,16 @@ async function signInForm(page: Page) {
 }
 async function fillUsername(page: Page, username: string, otp = "123456") {
   await page.getByRole("textbox", { name: "Username", exact: true }).fill(username);
-  await page.getByRole("textbox", { name: "Demo code" }).fill(otp);
+  await page.getByRole("textbox", { name: "Verification code" }).fill(otp);
 }
 async function startRegistration(page: Page, username = "demo_new", otp = "123456") {
   await page.goto("/register");
   await expect(page.getByRole("heading", { name: "Create your account" })).toBeVisible();
+  await page.getByRole("radio", { name: "Username" }).check();
   await page.getByRole("textbox", { name: "Username", exact: true }).fill(username);
   await page.getByRole("button", { name: "Continue" }).click();
-  await expect(page.getByRole("heading", { name: "Enter your demo code" })).toBeVisible();
-  await page.getByRole("textbox", { name: "Demo code" }).fill(otp);
+  await expect(page.getByRole("heading", { name: "Enter your verification code" })).toBeVisible();
+  await page.getByRole("textbox", { name: "Verification code" }).fill(otp);
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByRole("heading", { name: "Set up your profile" })).toBeVisible();
 }
@@ -83,7 +84,7 @@ test("phone login submits exactly one normalized identifier", async ({ page }) =
   await page.getByRole("textbox", { name: "Username", exact: true }).fill("unused");
   await page.getByRole("radio", { name: "Phone number" }).check();
   await page.getByRole("textbox", { name: "Phone number", exact: true }).fill("+1 (202) 555-0101");
-  await page.getByRole("textbox", { name: "Demo code" }).fill("012345");
+  await page.getByRole("textbox", { name: "Verification code" }).fill("012345");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Chats" })).toBeVisible();
   expect(requests[0].payload).toEqual({ phone_number:"+12025550101", otp:"012345" });
@@ -92,7 +93,7 @@ for (const name of ["alice", "bob", "charlie", "dana"]) {
   test(`demo chooser fills ${name} without submitting`, async ({ page }) => {
     const { requests } = await contract(page);
     await signInForm(page);
-    await page.getByText("Try a fictional demo account").click();
+    await page.getByText("Try a sample account").click();
     await page.getByRole("button", { name: new RegExp(`demo_${name}`) }).click();
     await expect(page.getByRole("textbox", { name: "Username", exact: true })).toHaveValue(`demo_${name}`);
     expect(requests).toHaveLength(0);
@@ -111,7 +112,7 @@ test("incorrect login code stays on form", async ({ page }) => {
   await signInForm(page);
   await fillUsername(page, "demo_alice", "000000");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
-  await expect(page.getByText("Invalid demo credentials. Check the identifier and code.")).toBeVisible();
+  await expect(page.getByText("Invalid credentials. Check the identifier and code.")).toBeVisible();
   await expect(page.getByRole("textbox", { name: "Username", exact: true })).toHaveValue("demo_alice");
 });
 test("registration submits on final step only and selects local avatar", async ({ page }) => {
@@ -128,16 +129,17 @@ test("registration optional second identifier and back retains values", async ({
   const { requests } = await contract(page);
   await page.goto("/register");
   await expect(page.getByRole("heading", { name: "Create your account" })).toBeVisible();
+  await page.getByRole("radio", { name: "Username" }).check();
   await page.getByRole("textbox", { name: "Username", exact: true }).fill("demo_new");
   await page.getByRole("checkbox").check();
   await page.getByRole("textbox", { name: "Phone number", exact: true }).fill("+12025550101");
   await page.getByRole("button", { name: "Continue" }).click();
-  await page.getByRole("textbox", { name: "Demo code" }).fill("012345");
+  await page.getByRole("textbox", { name: "Verification code" }).fill("012345");
   await page.getByRole("button", { name: "Back", exact:true }).click();
   await expect(page.getByRole("textbox", { name: "Username", exact: true })).toHaveValue("demo_new");
   await expect(page.getByRole("textbox", { name: "Phone number", exact: true })).toHaveValue("+12025550101");
   await page.getByRole("button", { name: "Continue" }).click();
-  await expect(page.getByRole("textbox", { name: "Demo code" })).toHaveValue("012345");
+  await expect(page.getByRole("textbox", { name: "Verification code" })).toHaveValue("012345");
   await page.getByRole("button", { name: "Continue" }).click();
   await page.getByRole("textbox", { name: "Display name" }).fill("New Example");
   await page.getByRole("button", { name: "Create account" }).click();
@@ -149,9 +151,9 @@ test("register 401 restores OTP step and retains name", async ({ page }) => {
   await startRegistration(page, "demo_new", "111111");
   await page.getByRole("textbox", { name: "Display name" }).fill("Retained Name");
   await page.getByRole("button", { name: "Create account" }).click();
-  await expect(page.getByText("Incorrect demo code. Try again.")).toBeVisible();
+  await expect(page.getByText("Incorrect verification code. Try again.")).toBeVisible();
   options.registerStatus = 201;
-  await page.getByRole("textbox", { name:"Demo code" }).fill("123456");
+  await page.getByRole("textbox", { name:"Verification code" }).fill("123456");
   await page.getByRole("button", { name:"Continue" }).click();
   await expect(page.getByRole("textbox", { name:"Display name" })).toHaveValue("Retained Name");
 });
@@ -187,20 +189,23 @@ test("logout failure does not pretend to sign out",async({page})=>{
   await expect(page.getByText("The server is unavailable. Please retry.")).toBeVisible();
   await expect(page.getByRole("heading",{name:"Chats"})).toBeVisible();
 });
-test("session outage can be retried",async({page})=>{
-  const {options}=await contract(page,{meStatus:503});
+test("session outage never blocks the public form",async({page})=>{
+  const {options}=await contract(page,{meStatus:503,loginStatus:503});
   await page.goto("/login");
-  await expect(page.getByRole("heading",{name:"Connection unavailable"})).toBeVisible();
-  options.meStatus=401;
-  await page.getByRole("button",{name:"Retry"}).click();
   await expect(page.getByRole("heading",{name:"Sign in"})).toBeVisible();
+  await fillUsername(page,"demo_alice");
+  await page.getByRole("button",{name:"Sign in",exact:true}).click();
+  await expect(page.getByText("The server is unavailable. Please retry.")).toBeVisible();
+  delete options.meStatus;options.loginStatus=200;
+  await page.getByRole("button",{name:"Sign in",exact:true}).click();
+  await expect(page.getByRole("heading",{name:"Chats"})).toBeVisible();
 });
 for (const width of [320,390,640,768,1024,1440]) {
   test(`responsive login and profile screen at ${width}px`,async({page})=>{
     await page.setViewportSize({width,height:780});
     await contract(page);
     await signInForm(page);
-    await page.getByText("Try a fictional demo account").click();
+    await page.getByText("Try a sample account").click();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBeTruthy();
     await startRegistration(page);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBeTruthy();
@@ -219,8 +224,34 @@ test("keyboard-only login is operable and focus visible", async ({ page }) => {
   await expect(page.getByRole("textbox",{name:"Username",exact:true})).toBeFocused();
   await page.keyboard.type("demo_alice");
   await page.keyboard.press("Tab");
-  await expect(page.getByRole("textbox",{name:"Demo code"})).toBeFocused();
+  await expect(page.getByRole("textbox",{name:"Verification code"})).toBeFocused();
   await page.keyboard.type("123456");
   await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading",{name:"Chats"})).toBeVisible();
+});
+
+test("mobile-first signup stays visible during session delay and defaults to light",async({page},info)=>{
+  await page.emulateMedia({colorScheme:"dark"});
+  await page.setViewportSize({width:390,height:844});
+  await contract(page);
+  await page.route("**/api/auth/me",async route=>{
+    await new Promise(resolve=>setTimeout(resolve,1800));
+    await route.fallback();
+  });
+  await page.goto("/");
+  await page.getByRole("main").getByRole("link",{name:"Get started",exact:true}).click();
+  await expect(page.getByRole("heading",{name:"Create your account"})).toBeVisible({timeout:1000});
+  await expect(page.locator("html")).toHaveAttribute("data-theme","light");
+  await expect(page.getByRole("radio",{name:"Phone number"})).toBeChecked();
+  await page.screenshot({path:info.outputPath("signup-phone.png")});
+  await page.getByRole("textbox",{name:"Phone number",exact:true}).fill("+1 202 555 0145");
+  await page.getByRole("button",{name:"Continue"}).click();
+  await page.getByRole("textbox",{name:"Verification code"}).fill("123456");
+  await page.screenshot({path:info.outputPath("signup-code.png")});
+  await page.getByRole("button",{name:"Continue"}).click();
+  await page.getByRole("textbox",{name:"Display name"}).fill("River Example");
+  await page.getByRole("radio",{name:"Avatar 3",exact:true}).check();
+  await page.screenshot({path:info.outputPath("signup-profile.png"),fullPage:true});
+  await page.getByRole("button",{name:"Create account"}).click();
   await expect(page.getByRole("heading",{name:"Chats"})).toBeVisible();
 });

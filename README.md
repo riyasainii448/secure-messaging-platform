@@ -1,8 +1,8 @@
 # Secure Messaging Platform
 
-An original messaging demonstration for the Scaler SDE Full-Stack assignment.
+An original, functional messaging platform for the Scaler SDE Full-Stack assignment.
 
-**Status:** Public landing refinement: four targeted Chrome tests, ESLint, TypeScript and production build passed for the latest public pages. Previous full regression: 164/164 backend tests and 45/45 Chrome tests passed locally; the [first GitHub Actions run](https://github.com/riyasainii448/secure-messaging-platform/actions/runs/49006949694) passed Linux backend/Chromium, build and container gateway/restart persistence checks. Public hosted deployment remains pending.
+**Status:** Phone-first onboarding and public UI refinement: 164/164 backend tests and 49/49 Chrome browser tests passed locally, including two newly registered accounts exchanging real-time messages and recovering history after login. ESLint, TypeScript, production build and Ruff passed. [Previous hosted CI run](https://github.com/riyasainii448/secure-messaging-platform/actions/runs/49014143396) succeeded. Public deployment remains pending.
 
 ## Requirements
 - Node.js 20.9+ (22 available in the execution environment)
@@ -65,7 +65,9 @@ if not exist .env.local copy .env.example .env.local
 npm ci
 npm run dev
 ```
-Visit **http://localhost:3000** for the public landing page, use Sign up or Log in, or visit `/chats` for the protected workspace. For the seeded demo sign in as `demo_alice` with OTP `123456`. Use a private/incognito window for another demo user. These are not real credentials or real encryption.
+Visit **http://localhost:3000** for the public landing page, choose Get started to register with an international phone number or username, enter the configured fixed code, choose a name and avatar, then open the protected chat workspace. Existing users can Log in. For the seeded demo sign in as `demo_alice` with OTP `123456`. Use a private/incognito window for another demo user. These accounts are seeded samples. Registration, contact discovery and messaging are real persistent workflows; phone verification uses a fixed code and messages are not end-to-end encrypted.
+
+Light is the default theme; change Light, Dark or System in Settings. Search users by name, username or complete international phone number.
 
 Public pages: `/help`, `/blog`, `/developers`, `/mission`; English-only language selector and Get started links. Landing UI: edit `frontend/src/app/page.tsx` and `frontend/src/app/landing.module.css`; shared public navigation and pages use `frontend/src/components/public/`; chat workspace styles remain in `frontend/src/app/globals.css`. See [landing reference analysis](docs/research/LANDING_PAGE_RESEARCH.md).
 

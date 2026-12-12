@@ -37,15 +37,15 @@ export function IdentifierFields({ mode, username, phone, setUsername, setPhone,
 }) {
   return (
     <>
-      {(mode === "username" || both) && <Field id="username" label="Username" hint="3–64 characters, e.g. demo_alice" error={errors.username}>
+      {(mode === "username" || both) && <Field id="username" label="Username" hint="3–64 characters, using letters, digits, periods, hyphens or underscores" error={errors.username}>
         <input id="username" name="username" autoComplete="username" autoCapitalize="none" spellCheck={false} value={username}
           onChange={(e) => setUsername(e.target.value)} aria-invalid={!!errors.username}
           aria-describedby={`username-hint${errors.username ? " username-error" : ""}`} placeholder="Your username" />
       </Field>}
-      {(mode === "phone_number" || both) && <Field id="phone_number" label="Phone number" hint="Include the international country code. Use fictional data." error={errors.phone_number}>
-        <input id="phone_number" name="phone_number" type="tel" autoComplete="off" value={phone}
+      {(mode === "phone_number" || both) && <Field id="phone_number" label="Phone number" hint="Include your international country code, for example +91." error={errors.phone_number}>
+        <input id="phone_number" name="phone_number" type="tel" autoComplete="tel" value={phone}
           onChange={(e) => setPhone(e.target.value)} aria-invalid={!!errors.phone_number}
-          aria-describedby={`phone_number-hint${errors.phone_number ? " phone_number-error" : ""}`} placeholder="+1 202 555 0101" />
+          aria-describedby={`phone_number-hint${errors.phone_number ? " phone_number-error" : ""}`} placeholder="+91 90000 00000" />
       </Field>}
     </>
   );
@@ -53,7 +53,7 @@ export function IdentifierFields({ mode, username, phone, setUsername, setPhone,
 
 export function CodeField({ otp, setOtp, error }: { otp: string; setOtp: (value: string) => void; error?: string }) {
   return (
-    <Field id="otp" label="Demo code" hint="Default local demo code: 123456 (if unchanged). No SMS is sent." error={error}>
+    <Field id="otp" label="Verification code" hint="Verification uses a fixed code (123456 by default). No SMS is sent." error={error}>
       <input id="otp" name="otp" type="text" inputMode="numeric" autoComplete="off" maxLength={6}
         className="code-input" value={otp} onChange={(e) => setOtp(e.target.value.replace(/[^0-9]/g, "").slice(0, 6))}
         aria-invalid={!!error} aria-describedby={`otp-hint${error ? " otp-error" : ""}`} placeholder="000000" />

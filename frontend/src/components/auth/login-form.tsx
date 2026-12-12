@@ -43,7 +43,7 @@ export function LoginForm() {
       router.replace("/chats");
     } catch (error) {
       if (error instanceof AuthError) {
-        if (error.status === 401) { setErrors({ otp: "Invalid demo credentials. Check the identifier and code." }); focusField("otp"); }
+        if (error.status === 401) { setErrors({ otp: "Invalid credentials. Check the identifier and code." }); focusField("otp"); }
         else if (error.status === 422) { setErrors(error.fields); setNotice(error.message); const field = Object.keys(error.fields)[0]; if (field) focusField(field); }
         else if (error.status === 429) { start(error.retryAfter); setNotice("Too many attempts. Please wait before trying again."); }
         else setNotice(error.message);
@@ -53,7 +53,7 @@ export function LoginForm() {
 
   return (
     <AuthFrame>
-      <div className="intro"><span className="eyebrow">WELCOME BACK</span><h1>Sign in</h1><p>Access your demonstration account.</p></div>
+      <div className="intro"><span className="eyebrow">WELCOME BACK</span><h1>Sign in</h1><p>Pick up right where you left off.</p></div>
       <form className="auth-form" onSubmit={submit} noValidate>
         <ModeSelector mode={mode} setMode={(value) => { setMode(value); setErrors({}); setNotice(""); }} />
         <IdentifierFields mode={mode} username={username} phone={phone} setUsername={setUsername} setPhone={setPhone} errors={errors} />
@@ -66,13 +66,13 @@ export function LoginForm() {
       </form>
       <p className="switch-link">New here? <Link href="/register">Create an account</Link></p>
       <details className="demo-picker">
-        <summary><span>Try a fictional demo account</span><ChevronDown size={18} aria-hidden="true" /></summary>
+        <summary><span>Try a sample account</span><ChevronDown size={18} aria-hidden="true" /></summary>
         <div className="demo-grid">
           {DEMOS.map((name) => <button key={name} type="button" className="demo-account" onClick={() => {
             setMode("username"); setUsername(`demo_${name}`); setErrors({}); setNotice(""); focusField("otp");
           }}><span className="demo-initial">{name[0].toUpperCase()}</span><span><strong>{name[0].toUpperCase() + name.slice(1)}</strong><small>demo_{name}</small></span></button>)}
         </div>
-        <p className="field-hint">Select a username, then enter the demo code yourself.</p>
+        <p className="field-hint">Choose a sample username and enter the verification code.</p>
       </details>
     </AuthFrame>
   );

@@ -5,7 +5,7 @@ test.describe("actual workspace with isolated SQLite", () => {
   async function login(page: Page, name: string) {
     await page.goto("/login");
     await page.getByRole("textbox", {name:"Username",exact:true}).fill(`demo_${name}`);
-    await page.getByRole("textbox", {name:"Demo code"}).fill(process.env.TEST_DEMO_OTP ?? "123456");
+    await page.getByRole("textbox", {name:"Verification code"}).fill(process.env.TEST_DEMO_OTP ?? "123456");
     await page.getByRole("button", {name:"Sign in",exact:true}).click();
     await expect(page.getByRole("heading",{name:"Chats",exact:true})).toBeVisible();
   }

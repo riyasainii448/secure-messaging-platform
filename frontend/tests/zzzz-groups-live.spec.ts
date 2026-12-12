@@ -4,7 +4,7 @@ test.describe("actual group lifecycle",()=>{
   test.skip(process.env.TEST_AUTH_LIVE!=="1"||process.env.TEST_AUTH_ISOLATED_DB!=="1","Requires disposable migrated backend");
   async function login(page:Page,user:string){
     await page.goto("/login");await page.getByRole("textbox",{name:"Username",exact:true}).fill(`demo_${user}`);
-    await page.getByRole("textbox",{name:"Demo code"}).fill(process.env.TEST_DEMO_OTP??"123456");
+    await page.getByRole("textbox",{name:"Verification code"}).fill(process.env.TEST_DEMO_OTP??"123456");
     const loginResponse=page.waitForResponse(r=>r.url().endsWith("/api/auth/login")&&r.request().method()==="POST");
     await page.getByRole("button",{name:"Sign in",exact:true}).click();
     if((await loginResponse).status()===429){
