@@ -15,9 +15,9 @@ Estimated implementation budget: 24 hours including 2 hours contingency.
   - [x] Batch 2C-1: public-source UI research and original auth/design specification.
   - [x] Batch 2C-2: original responsive frontend authentication integrated with existing FastAPI.
   - [x] Batch 2D: complete authentication acceptance, 100 backend and 30 browser tests; isolated database.
-- [ ] Contacts and conversation list (2h)
+- [x] Contacts and conversation list (2h)
   - [x] Batch 3A: backend user search, contact add/list/remove, direct conversation creation and authorized summary list/detail.
-  - [ ] Batch 3B: integrate contacts and conversation list into the frontend (approval needed).
+  - [x] Batch 3B: responsive frontend workspace, contact search/add/remove, direct chat selection, list previews and unread counts; 34/34 browser tests.
 - [ ] Core messaging and durable history (3h)
 - [ ] WebSockets, delivery/read/typing/presence (3h)
 - [ ] Group messaging and administration (2h)
@@ -100,3 +100,13 @@ Batch 1A created the scaffold. Batch 1B installed local dependencies and generat
   activity ordering, pagination and search. Former members cannot access summaries.
 - 15 new integration tests passed against disposable migrated/seeded SQLite; full backend regression 115/115 passed.
 - Frontend contact/list integration, message persistence API, groups and WebSockets still pending.
+
+### Batch 3B verification (2026-12-12)
+- Responsive authenticated workspace with chat/contacts navigation, server-backed search and
+  loading, empty, error/retry states, contact actions and direct chat selection.
+- Actual conversation previews, unread counts, group member count, mobile back navigation.
+- Message pane explicitly preview-only; sending/history/WebSocket not yet implemented.
+- Next.js build, lint/typecheck passed; backend 115/115; Chrome 34/34 (9 live journeys and
+  25 mocked contract/foundation cases). First run exposed a test selector matching the Next.js
+  route announcer; scoped assertion and Windows failure-log encoding corrected; rerun passed.
+- Disposable DB only; no added dependencies, CI or deployment.

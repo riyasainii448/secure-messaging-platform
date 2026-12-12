@@ -38,6 +38,8 @@ async function contract(page: Page, options: ContractOptions = {}) {
       else await route.fulfill({ status, headers, json: { detail: "Unavailable" } });
     } else await route.fulfill({ status: 404, headers });
   });
+  // Mocked authentication does not establish an actual backend session.
+  await page.route('**/api/conversations**', (route) => route.fulfill({ status: 200, json: [], headers: { 'access-control-allow-origin': 'http://localhost:3000', 'access-control-allow-credentials': 'true' } }));
   return { requests, options };
 }
 async function signInForm(page: Page) {

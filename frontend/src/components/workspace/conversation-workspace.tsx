@@ -1,0 +1,168 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import { ArrowLeft, ChevronRight, LogOut, MessageCircle, MessageSquarePlus, Search, UserPlus, Users, X } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Avatar } from "@/components/auth/fields";
+import { AuthError, authApi, type Profile } from "@/lib/auth-api";
+import { directoryApi, type Contact, type Conversation, type PublicUser } from "@/lib/directory-api";
+
+function title(conversation: Conversation) {
+  return conversation.type === "group" ? conversation.name || "Group" : conversation.direct_peer?.display_name || "Direct chat";
+}
+function timestamp(value: number) {
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) return "";
+  return date.toDateString() === new Date().toDateString()
+    ? date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })
+    : date.toLocaleDateString([], { month: "short", day: "numeric" });
+}
+function ConversationAvatar({ item }: { item: Conversation }) {
+  return item.type === "group" ? <span className="group-avatar"><Users size={21} aria-hidden="true" /></span> :
+    <Avatar name={title(item)} path={item.direct_peer?.avatar_url ?? null} size={44} />;
+}
+
+export function ConversationWorkspace({ profile }: { profile: Profile }) {
+  const router = useRouter();
+  const [tab, setTab] = useState<"chats" | "contacts">("chats");
+  const [query, setQuery] = useState("");
+  const [conversations, setConversations] = useState<Conversation[]>([]);
+  const [contacts, setContacts] = useState<Contact[]>([]);
+  const [results, setResults] = useState<PublicUser[]>([]);
+  const [selected, setSelected] = useState<Conversation | null>(null);
+  const [revision, setRevision] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [actionError, setActionError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const lock = useRef(false);
+  const input = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const run = async () => {
+      setLoading(true); setLoadError("");
+      try {
+        if (tab === "chats") {
+          const rows = await directoryApi.conversations(query, controller.signal);
+          if (!controller.signal.aborted) setConversations(rows);
+        } else {
+          const [rows, matches] = await Promise.all([
+            directoryApi.contacts(query, controller.signal),
+            query.trim() ? directoryApi.search(query, controller.signal) : Promise.resolve([]),
+          ]);
+          if (!controller.signal.aborted) { setContacts(rows); setResults(matches); }
+        }
+      } catch (error) {
+        if (controller.signal.aborted) return;
+        if (error instanceof AuthError && error.status === 401) router.replace("/login");
+        else setLoadError(error instanceof Error ? error.message : "Unable to load data.");
+      } finally { if (!controller.signal.aborted) setLoading(false); }
+    };
+    const timer = window.setTimeout(() => void run(), query.trim() ? 200 : 0);
+    return () => { window.clearTimeout(timer); controller.abort(); };
+  }, [tab, query, revision, router]);
+
+  function switchTab(next: "chats" | "contacts") {
+    setTab(next); setQuery(""); setSelected(null); setNotice(""); setActionError(""); setLoading(true);
+  }
+  function newChat() {
+    switchTab("contacts");
+    requestAnimationFrame(() => input.current?.focus());
+  }
+  async function act(operation: () => Promise<void>) {
+    if (lock.current) return;
+    lock.current = true; setBusy(true); setActionError(""); setNotice("");
+    try { await operation(); }
+    catch (error) {
+      if (error instanceof AuthError && error.status === 401) router.replace("/login");
+      else setActionError(error instanceof Error ? error.message : "Action failed. Please retry.");
+    } finally { lock.current = false; setBusy(false); }
+  }
+  function openDirect(person: PublicUser) {
+    void act(async () => {
+      const item = await directoryApi.direct(person.id);
+      setTab("chats"); setQuery(""); setSelected(item); setRevision((value) => value + 1);
+    });
+  }
+  function selectConversation(item: Conversation) {
+    setSelected(item); setActionError("");
+    void act(async () => {
+      const detail = await directoryApi.conversation(item.id);
+      setSelected((current) => current?.id === detail.id ? detail : current);
+    });
+  }
+  function add(person: PublicUser) {
+    void act(async () => {
+      await directoryApi.add(person.id);
+      setNotice(`${person.display_name} added to contacts.`);
+      setRevision((value) => value + 1);
+    });
+  }
+  function remove(person: PublicUser) {
+    void act(async () => {
+      await directoryApi.remove(person.id);
+      setNotice(`${person.display_name} removed from contacts.`);
+      setRevision((value) => value + 1);
+    });
+  }
+  function logout() {
+    void act(async () => { await authApi.logout(); router.replace("/login"); });
+  }
+
+  const contactIds = new Set(contacts.map((contact) => contact.user.id));
+  const extra = results.filter((person) => !contactIds.has(person.id));
+  return (
+    <main className={`chat-workspace${selected ? " has-selection" : ""}`}>
+      <nav className="workspace-rail" aria-label="Workspace">
+        <span className="workspace-logo" aria-label="Secure Messaging Platform"><MessageCircle size={26} aria-hidden="true" /></span>
+        <button type="button" aria-pressed={tab === "chats"} title="Chats" onClick={() => switchTab("chats")}><MessageCircle size={23} aria-hidden="true" /><span>Chats</span></button>
+        <button type="button" aria-pressed={tab === "contacts"} title="Contacts" onClick={() => switchTab("contacts")}><Users size={23} aria-hidden="true" /><span>Contacts</span></button>
+      </nav>
+      <aside className="conversation-sidebar" aria-label="Conversation workspace">
+        <header className="sidebar-header"><div><p className="workspace-kicker">MESSAGING DEMO</p><h1>{tab === "chats" ? "Chats" : "Contacts"}</h1></div>
+          <button className="workspace-icon" type="button" aria-label="New chat" title="New chat" onClick={newChat}><MessageSquarePlus size={23} aria-hidden="true" /></button>
+        </header>
+        <div className="workspace-search"><Search size={18} aria-hidden="true" />
+          <input ref={input} aria-label={tab === "chats" ? "Search conversations" : "Search contacts and users"} placeholder={tab === "chats" ? "Search conversations" : "Search by name or username"} value={query} onChange={(e) => { setLoading(true); setQuery(e.target.value); }} />
+          {query && <button className="workspace-icon" type="button" aria-label="Clear search" onClick={() => { setLoading(true); setQuery(""); input.current?.focus(); }}><X size={18} aria-hidden="true" /></button>}
+        </div>
+        <div className="workspace-list">
+          {loadError && <div className="workspace-feedback error-notice" role="alert">{loadError}<button type="button" onClick={() => setRevision((n) => n + 1)}>Retry</button></div>}
+          {loading && <p className="workspace-feedback" role="status">Loading {tab}…</p>}
+          {!loading && !loadError && tab === "chats" && (
+            conversations.length ? <ul aria-label="Conversations">{conversations.map((item) => <li key={item.id}>
+              <button className={`conversation-row${selected?.id === item.id ? " selected" : ""}`} type="button" aria-pressed={selected?.id === item.id} onClick={() => selectConversation(item)}>
+                <ConversationAvatar item={item} /><span className="conversation-copy"><strong>{title(item)}</strong><small>{item.last_message?.body ?? "No messages yet"}</small></span>
+                <span className="conversation-meta"><time>{timestamp(item.updated_at)}</time>{item.unread_count > 0 && <span className="unread-badge" aria-label={`${item.unread_count} unread messages`}>{item.unread_count}</span>}</span>
+              </button>
+            </li>)}</ul> : <div className="workspace-feedback"><p>{query ? "No matching conversations." : "No conversations yet."}</p><button type="button" onClick={newChat}>Start a chat</button></div>
+          )}
+          {!loading && !loadError && tab === "contacts" && <>
+            <h2 className="list-section-label">Your contacts</h2>
+            {contacts.length ? <ul aria-label="Your contacts">{contacts.map(({ user }) => <li className="contact-row" key={user.id}>
+              <Avatar name={user.display_name} path={user.avatar_url} size={42} /><span className="conversation-copy"><strong>{user.display_name}</strong><small>{user.username ? `@${user.username}` : "Contact"}</small></span>
+              <button className="workspace-small-button" type="button" disabled={busy} aria-label={`Chat with ${user.display_name}`} onClick={() => openDirect(user)}>Chat</button>
+              <button className="workspace-icon" type="button" disabled={busy} aria-label={`Remove ${user.display_name}`} title="Remove contact" onClick={() => remove(user)}><X size={17} aria-hidden="true" /></button>
+            </li>)}</ul> : <p className="workspace-feedback">No matching contacts.</p>}
+            {query.trim() && <><h2 className="list-section-label">Other users</h2>{extra.length ? <ul aria-label="Other users">{extra.map((user) => <li className="contact-row" key={user.id}>
+              <Avatar name={user.display_name} path={user.avatar_url} size={42} /><span className="conversation-copy"><strong>{user.display_name}</strong><small>{user.username ? `@${user.username}` : "User"}</small></span>
+              <button className="workspace-icon" type="button" disabled={busy} aria-label={`Add ${user.display_name}`} title="Add contact" onClick={() => add(user)}><UserPlus size={19} aria-hidden="true" /></button>
+              <button className="workspace-small-button" type="button" disabled={busy} aria-label={`Chat with ${user.display_name}`} onClick={() => openDirect(user)}>Chat</button>
+            </li>)}</ul> : <p className="workspace-feedback">No other matching users.</p>}</>}
+          </>}
+        </div>
+        {notice && <p role="status" className="workspace-feedback">{notice}</p>}
+        {actionError && !selected && <p role="alert" className="workspace-feedback error-notice">{actionError}</p>}
+        <footer className="workspace-profile"><Avatar name={profile.display_name} path={profile.avatar_url} size={42} /><div className="conversation-copy"><strong>{profile.display_name}</strong><small>{profile.username ? `@${profile.username}` : "Phone account"}</small></div><button type="button" className="workspace-icon" disabled={busy} aria-label="Sign out" title="Sign out" onClick={logout}><LogOut size={20} aria-hidden="true" /></button></footer>
+      </aside>
+      <section className="conversation-pane" aria-label="Selected conversation">
+        {selected ? <>
+          <header className="conversation-header"><button type="button" className="workspace-icon mobile-back" aria-label="Back to conversations" onClick={() => setSelected(null)}><ArrowLeft size={22} aria-hidden="true" /></button><ConversationAvatar item={selected} /><div className="conversation-copy"><h2>{title(selected)}</h2><small>{selected.type === "group" ? `${selected.member_count} members` : selected.direct_peer?.username ? `@${selected.direct_peer.username}` : "Direct conversation"}</small></div></header>
+          <div className="conversation-preview">{actionError && <p role="alert" className="workspace-feedback error-notice">{actionError}</p>}<span className="preview-kicker">CONVERSATION PREVIEW</span>{selected.last_message ? <><p className="preview-time">{timestamp(selected.last_message.created_at)}</p><div className={`message-preview-bubble${selected.last_message.sender_id === profile.id ? " outgoing" : ""}`}>{selected.last_message.body}</div></> : <p className="muted">No messages yet.</p>}<p className="preview-note">Message history, sending and real-time delivery are the next implementation milestones.</p></div>
+        </> : <div className="conversation-empty"><span className="empty-icon"><MessageCircle size={48} aria-hidden="true" /></span><h2>Select a conversation</h2><p>Choose a chat or start a conversation with a contact.</p><button type="button" className="workspace-small-button" onClick={newChat}>Find a contact <ChevronRight size={16} aria-hidden="true" /></button></div>}
+        <div className="workspace-disclaimer">Demonstration only · Messages are not end-to-end encrypted.</div>
+      </section>
+    </main>
+  );
+}

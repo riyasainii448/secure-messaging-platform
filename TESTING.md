@@ -43,3 +43,10 @@ search; contact add/duplicate/remove/directionality; ordered summaries and unrea
 canonical direct creation, concurrent idempotency, contact removal preserves history, current
 membership/visibility boundary, and cross-origin mutation rejection. Tests use isolated migrated
 SQLite, not actual demo DB. Full backend regression 115/115 passed, one existing upstream warning; Ruff passed.
+
+## Batch 3B
+Four new live Playwright workspace journeys passed: list order, unread and search/preview;
+320px mobile selection/back/no overflow; contact add/direct create/remove/persistence; network
+error and retry. The full 34-test Chrome suite passed on rerun against a disposable migrated
+and seeded DB. Existing 115 backend tests passed. The first 33/34 run had an ambiguous alert
+locator, not a failed application response; scope fixed. Windows failure-log encoding corrected.

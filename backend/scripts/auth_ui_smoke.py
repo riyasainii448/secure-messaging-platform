@@ -103,8 +103,12 @@ def main() -> None:
         except Exception:
             for path in logs:
                 if path.exists():
+                    encoding = sys.stdout.encoding or "utf-8"
+                    excerpt = path.read_text(encoding="utf-8", errors="replace")[-4000:]
                     print(
-                        f"{path.name}: {path.read_text(encoding='utf-8', errors='replace')[-4000:]}"
+                        f"{path.name}: {excerpt}".encode(encoding, errors="replace").decode(
+                            encoding
+                        )
                     )
             raise
         finally:

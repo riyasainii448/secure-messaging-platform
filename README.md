@@ -2,7 +2,7 @@
 
 An original messaging demonstration for the Scaler SDE Full-Stack assignment.
 
-**Status:** Batch 3A backend implemented. Foundation, authentication, seed data and frontend login/registration accepted (30/30 Chrome browser tests). Contact discovery/management and authorized conversation summaries are implemented in FastAPI (115/115 backend tests passed). Frontend workspace and live messaging remain pending.
+**Status:** Phase 3 complete. Foundation, authentication, seed data, contact discovery and conversation summaries are available through a responsive frontend workspace (115/115 backend tests and 34/34 Chrome browser tests). Message history, sending and real-time messaging remain pending.
 
 ## Requirements
 - Node.js 20.9+ (22 available in the execution environment)
@@ -46,7 +46,7 @@ All four fictional accounts use the configured demo OTP (default `123456`).
 
 The seed creates 4 users, 10 directional contacts, 3 direct chats and 1 group, 10 memberships,
 15 messages and 25 per-recipient receipts (2 sent, 2 delivered, 21 read). It creates no sessions.
-The demo accounts can sign in from the frontend. Contact and conversation summary APIs are available; message history/send APIs and full chat UI are still pending.
+The demo accounts can sign in, view real sample conversation previews, search contacts/conversations, add/remove contacts and create direct chats. Message history/send APIs are still pending.
 
 ## Demo safety
 Authentication and encryption are simulated by design. The shared configured demo OTP (example 123456)
