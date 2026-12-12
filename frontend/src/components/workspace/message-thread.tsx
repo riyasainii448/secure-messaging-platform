@@ -1,13 +1,18 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { RefreshCw, Send, Check, AlertCircle } from "lucide-react";
+import { RefreshCw, Send, Check, CheckCheck, AlertCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { AuthError } from "@/lib/auth-api";
-import { messageApi, type Message } from "@/lib/message-api";
+import { messageApi, type Message, type MessageStatus } from "@/lib/message-api";
+import type { LiveConnection } from "@/lib/realtime";
 import type { Conversation } from "@/lib/directory-api";
 
+const rank:Record<MessageStatus,number>={sent:0,delivered:1,read:2};
+function strongest(a:MessageStatus,b:MessageStatus){return rank[a]>=rank[b]?a:b}
 function merge(a: Message[], b: Message[]) {
-  return [...new Map([...a,...b].map(m=>[m.id,m])).values()].sort((x,y)=>x.id-y.id);
+  const map=new Map(a.map(m=>[m.id,m]));
+  for(const m of b){const old=map.get(m.id);map.set(m.id,old?{...m,status:strongest(old.status,m.status)}:m)}
+  return [...map.values()].sort((x,y)=>x.id-y.id);
 }
 function time(value: number) {
   return new Date(value).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});
@@ -16,8 +21,8 @@ function day(value: number) {
   return new Date(value).toLocaleDateString([], {month:"short",day:"numeric",year:"numeric"});
 }
 
-export function MessageThread({ conversation, ownerId, onChanged }: {
-  conversation: Conversation; ownerId:number; onChanged:(message?:Message)=>void;
+export function MessageThread({ conversation, ownerId, live, onChanged }: {
+  conversation: Conversation; ownerId:number; live:LiveConnection; onChanged:(message?:Message)=>void;
 }) {
   const router=useRouter();
   const [messages,setMessages]=useState<Message[]>([]);
@@ -34,6 +39,59 @@ export function MessageThread({ conversation, ownerId, onChanged }: {
   const composer=useRef<HTMLTextAreaElement>(null);
   const sendLock=useRef(false);
   const mounted=useRef(true);
+  const [typers,setTypers]=useState<Record<number,string>>({});
+  const typingTimers=useRef(new Map<number,ReturnType<typeof setTimeout>>());
+  const typingStop=useRef<ReturnType<typeof setTimeout>|undefined>(undefined);
+  const lastTyping=useRef(0);
+  const pendingId=useRef<string|null>(null);
+  const receiptStatus=useRef(new Map<number,MessageStatus>());
+  const readIds=useRef(new Set<number>());
+  const {subscribe,send:emit,state}=live;
+  useEffect(()=>{
+    const timers=typingTimers.current;
+    const unsubscribe=subscribe(event=>{
+      if(event.type==="connection.ready"){
+        readIds.current.clear();setRevision(n=>n+1);setTypers({});return;
+      }
+      if(event.type==="message.new"&&event.payload.conversation_id===conversation.id){
+        const m=event.payload;
+        if(m.sender_id===ownerId&&pendingId.current===m.client_message_id)return;
+        setMessages(current=>merge(current,[m]));toBottom();
+      }else if(event.type==="receipt.updated"&&event.payload.conversation_id===conversation.id){
+        const {message_id,message_status}=event.payload;
+        receiptStatus.current.set(message_id,strongest(receiptStatus.current.get(message_id)??"sent",message_status));
+        setMessages(current=>current.map(m=>m.id===message_id?{...m,status:strongest(m.status,message_status)}:m));
+      }else if(event.type==="typing.updated"&&event.payload.conversation_id===conversation.id){
+        const {user_id,name,typing}=event.payload;
+        clearTimeout(timers.get(user_id));
+        const remove=()=>setTypers(current=>{const next={...current};delete next[user_id];return next});
+        if(typing){setTypers(current=>({...current,[user_id]:name}));timers.set(user_id,setTimeout(remove,5500))}
+        else remove();
+      }
+    });
+    return()=>{unsubscribe();timers.forEach(clearTimeout);timers.clear();clearTimeout(typingStop.current);emit("typing.stop",{conversation_id:conversation.id})};
+  },[conversation.id,ownerId,subscribe,emit]);
+  useEffect(()=>{
+    if(loading)return;
+    let cancelled=false;
+    async function mark(){
+      if(document.visibilityState!=="visible"||cancelled)return;
+      const ids=messages.filter(m=>m.sender_id!==ownerId&&!readIds.current.has(m.id)).map(m=>m.id);
+      for(let i=0;i<ids.length;i+=100){
+        const batch=ids.slice(i,i+100);batch.forEach(id=>readIds.current.add(id));
+        try{await messageApi.receipts(conversation.id,batch,"read")}
+        catch{batch.forEach(id=>readIds.current.delete(id))}
+      }
+    }
+    void mark();document.addEventListener("visibilitychange",mark);
+    return()=>{cancelled=true;document.removeEventListener("visibilitychange",mark)};
+  },[messages,loading,ownerId,conversation.id]);
+  function typing(value:string){
+    clearTimeout(typingStop.current);
+    if(!value.trim()){emit("typing.stop",{conversation_id:conversation.id});lastTyping.current=0;return}
+    if(Date.now()-lastTyping.current>1500){emit("typing.start",{conversation_id:conversation.id});lastTyping.current=Date.now()}
+    typingStop.current=setTimeout(()=>{emit("typing.stop",{conversation_id:conversation.id});lastTyping.current=0},2500);
+  }
   useEffect(()=>{mounted.current=true;return()=>{mounted.current=false}},[]);
   function toBottom(){requestAnimationFrame(()=>{if(scroll.current)scroll.current.scrollTop=scroll.current.scrollHeight})}
 
@@ -44,7 +102,7 @@ export function MessageThread({ conversation, ownerId, onChanged }: {
       try{
         const page=await messageApi.history(conversation.id,null,controller.signal);
         if(controller.signal.aborted)return;
-        setMessages(page.messages);setCursor(page.next_before_id);toBottom();
+        setMessages(current=>merge(current,page.messages));setCursor(page.next_before_id);toBottom();
       }catch(failure){
         if(controller.signal.aborted)return;
         if(failure instanceof AuthError&&failure.status===401)router.replace("/login");
@@ -73,12 +131,12 @@ export function MessageThread({ conversation, ownerId, onChanged }: {
     if(sendLock.current||loading||olderLoading||(!attempt&&!draft.trim()))return;
     const pending=attempt??{id:crypto.randomUUID(),body:draft};
     if(pending.body.length>4000)return;
-    sendLock.current=true;setSending(true);setSendError("");setAttempt(pending);
+    pendingId.current=pending.id;typing("");sendLock.current=true;setSending(true);setSendError("");setAttempt(pending);
     try{
       const message=await messageApi.send(conversation.id,pending.body,pending.id);
       onChanged(message);
       if(mounted.current){
-        setMessages(current=>merge(current,[message]));setDraft("");setAttempt(null);toBottom();
+        setMessages(current=>merge(current,[{...message,status:strongest(message.status,receiptStatus.current.get(message.id)??"sent")} ]));pendingId.current=null;setDraft("");setAttempt(null);toBottom();
         requestAnimationFrame(()=>composer.current?.focus());
       }
     }catch(failure){
@@ -87,7 +145,7 @@ export function MessageThread({ conversation, ownerId, onChanged }: {
     }finally{sendLock.current=false;if(mounted.current)setSending(false)}
   }
   return <>
-    <div className="thread-tools"><span>Message history</span><button type="button" className="workspace-small-button" disabled={loading||sending||olderLoading} onClick={()=>{setLoading(true);setRevision(n=>n+1);onChanged()}}><RefreshCw size={16} aria-hidden="true"/>Refresh messages</button></div>
+    <div className="thread-tools"><span>Message history <span className="live-status" role="status">{state==="connected"?"Live":state==="connecting"?"Connecting...":"Reconnecting..."}</span></span><button type="button" className="workspace-small-button" disabled={loading||sending||olderLoading} onClick={()=>{setLoading(true);setRevision(n=>n+1);onChanged()}}><RefreshCw size={16} aria-hidden="true"/>Refresh messages</button></div>
     <div className="message-thread" ref={scroll} aria-label="Message history" role="region">
       {loading&&<p role="status" className="workspace-feedback">Loading messages...</p>}
       {error&&<div className="error-notice" role="alert">{error}<button className="workspace-small-button" type="button" onClick={()=>setRevision(n=>n+1)}>Retry history</button></div>}
@@ -98,18 +156,19 @@ export function MessageThread({ conversation, ownerId, onChanged }: {
         return <div key={message.id}>{(index===0||day(messages[index-1].created_at)!==day(message.created_at))&&<p className="thread-date">{day(message.created_at)}</p>}
           <div className={`thread-row${own?" own":""}`}><div className="thread-bubble">
           {!own&&conversation.type==="group"&&<strong className="thread-sender">{message.sender_name}</strong>}
-          <p>{message.body}</p><div className="thread-meta"><time>{time(message.created_at)}</time>{own&&<span title="Saved to server"><Check size={15} aria-hidden="true"/><span className="sr-only">Sent</span></span>}</div>
+          <p>{message.body}</p><div className="thread-meta"><time>{time(message.created_at)}</time>{own&&<span className={message.status==="read"?"receipt-read":""} title={message.status === "read" ? "Read" : message.status === "delivered" ? "Delivered" : "Sent"} aria-label={message.status === "read" ? "Read" : message.status === "delivered" ? "Delivered" : "Sent"}>{message.status==="sent"?<Check size={15} aria-hidden="true"/>:<CheckCheck size={17} aria-hidden="true"/>}</span>}</div>
           </div></div></div>;
       })}
       {attempt&&<div className="thread-row own"><div className="thread-bubble pending"><p>{attempt.body}</p><div className="thread-meta">{sending?"Sending...":<><AlertCircle size={14} aria-hidden="true"/>Send not confirmed</>}</div></div></div>}
     </div>
+    <div className="typing-status" aria-live="polite">{Object.values(typers).length?`${Object.values(typers).join(", ")} ${Object.values(typers).length===1?"is":"are"} typing...`:""}</div>
     <form className="message-composer" onSubmit={event=>{event.preventDefault();void send()}}>
       {sendError&&<div className="send-error error-notice" role="alert">{sendError} Retry uses the same message identifier.</div>}
       <div className="composer-row"><textarea ref={composer} aria-label="Message" placeholder="Write a message" value={draft}
-        maxLength={4000} rows={2} disabled={sending||!!attempt} onChange={e=>setDraft(e.target.value)}
+        maxLength={4000} rows={2} disabled={sending||!!attempt} onChange={e=>{setDraft(e.target.value);typing(e.target.value)}}
         onKeyDown={event=>{if(event.key==="Enter"&&!event.shiftKey&&!event.nativeEvent.isComposing){event.preventDefault();void send()}}}/>
       <button type="submit" className="composer-send" aria-label={attempt&&!sending?"Retry send":"Send message"} disabled={sending||loading||olderLoading||(!attempt&&!draft.trim())}><Send size={21} aria-hidden="true"/><span>{sending?"Sending":attempt?"Retry":"Send"}</span></button></div>
-      <p className="composer-hint">{draft.length>3800?`${draft.length}/4000 characters · `:""}Saved messages persist. Refresh to receive new messages until real-time delivery is implemented.</p>
+      <p className="composer-hint">{draft.length>3800?`${draft.length}/4000 characters · `:""}{state==="connected"?"Messages update live.":"Sending still works when the connection is available. Reconnecting for live updates."}</p>
     </form>
   </>;
 }

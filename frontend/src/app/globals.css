@@ -184,3 +184,7 @@ h2 { font-size: 20px; line-height: 1.3; font-weight: 650; margin: 0 0 10px; }
 .composer-send { display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:10px 13px;border:0;border-radius:13px;background:var(--accent);color:white;font-weight:650; }
 .composer-hint { color:var(--muted);font-size:11px;margin:6px 0 0; }.send-error { margin-bottom:8px; }
 @media(max-width:760px){ .message-composer{padding:8px 10px}.composer-send span{display:none}.composer-send{min-width:48px}.thread-tools{padding:5px 10px}.conversation-header{min-height:56px}.workspace-disclaimer{font-size:10px;padding:7px} }
+
+.live-status { font-size: 0.72rem; margin-left: 0.5rem; color: var(--muted, #596579); }
+.typing-status { min-height: 1.2rem; padding: 0 1rem; font-size: 0.8rem; color: var(--muted, #596579); }
+.receipt-read { color: #a5eafa; }

@@ -4,6 +4,8 @@ import { ArrowLeft, ChevronRight, LogOut, MessageCircle, MessageSquarePlus, Sear
 import { useRouter } from "next/navigation";
 import { Avatar } from "@/components/auth/fields";
 import { MessageThread } from "./message-thread";
+import { useRealtime } from "@/lib/realtime";
+import { messageApi } from "@/lib/message-api";
 import { AuthError, authApi, type Profile } from "@/lib/auth-api";
 import { directoryApi, type Contact, type Conversation, type PublicUser } from "@/lib/directory-api";
 
@@ -38,6 +40,15 @@ export function ConversationWorkspace({ profile }: { profile: Profile }) {
   const [busy, setBusy] = useState(false);
   const lock = useRef(false);
   const input = useRef<HTMLInputElement>(null);
+  const live = useRealtime(profile.id, event => {
+    if(event.type === "message.new") {
+      const message=event.payload;
+      setRevision(n=>n+1);
+      if(message.sender_id!==profile.id) void messageApi.receipts(message.conversation_id,[message.id],"delivered").catch(()=>{});
+    } else if(event.type === "receipt.updated" && event.payload.recipient_id === profile.id && event.payload.status === "read") {
+      setRevision(n=>n+1);
+    } else if(event.type === "connection.ready") setRevision(n=>n+1);
+  });
 
   useEffect(() => {
     const controller = new AbortController();
@@ -63,6 +74,10 @@ export function ConversationWorkspace({ profile }: { profile: Profile }) {
     const timer = window.setTimeout(() => void run(), query.trim() ? 200 : 0);
     return () => { window.clearTimeout(timer); controller.abort(); };
   }, [tab, query, revision, router]);
+
+  const emit = live.send;
+  const selectedId=selected?.id;
+  useEffect(()=>{if(selectedId&&live.state==="connected")emit("presence.get")},[selectedId,live.state,emit]);
 
   function switchTab(next: "chats" | "contacts") {
     setTab(next); setQuery(""); setSelected(null); setNotice(""); setActionError(""); setLoading(true);
@@ -159,9 +174,9 @@ export function ConversationWorkspace({ profile }: { profile: Profile }) {
       </aside>
       <section className="conversation-pane" aria-label="Selected conversation">
         {selected ? <>
-          <header className="conversation-header"><button type="button" className="workspace-icon mobile-back" aria-label="Back to conversations" onClick={() => setSelected(null)}><ArrowLeft size={22} aria-hidden="true" /></button><ConversationAvatar item={selected} /><div className="conversation-copy"><h2>{title(selected)}</h2><small>{selected.type === "group" ? `${selected.member_count} members` : selected.direct_peer?.username ? `@${selected.direct_peer.username}` : "Direct conversation"}</small></div></header>
+          <header className="conversation-header"><button type="button" className="workspace-icon mobile-back" aria-label="Back to conversations" onClick={() => setSelected(null)}><ArrowLeft size={22} aria-hidden="true" /></button><ConversationAvatar item={selected} /><div className="conversation-copy"><h2>{title(selected)}</h2><small>{selected.type === "group" ? `${selected.member_count} members` : selected.direct_peer && live.state === "connected" ? (live.online.has(selected.direct_peer.id) ? "Online" : "Offline") : "Direct conversation"}</small></div></header>
           {actionError && <p role="alert" className="workspace-feedback error-notice">{actionError}</p>}
-          <MessageThread key={selected.id} conversation={selected} ownerId={profile.id} onChanged={(message)=>{
+          <MessageThread key={selected.id} conversation={selected} ownerId={profile.id} live={live} onChanged={(message)=>{
             if(message) setSelected(current=>current?.id===message.conversation_id?{
               ...current, updated_at:message.created_at,last_message:message,
             }:current);

@@ -8,6 +8,7 @@ from app.api.deps import AppSettings, CurrentUser, DBSession, require_trusted_or
 from app.schemas.messaging import MessageCreate, MessagePage, MessageView
 from app.services import messaging_service as service
 from app.services.directory_service import DirectoryError
+from app.services.realtime_service import publish_message
 
 router = APIRouter(prefix="/api/conversations", tags=["messages"])
 
@@ -43,6 +44,8 @@ async def send(
         item, created = await service.send_message(
             db, current.user.id, conversation_id, data, settings.max_message_length
         )
+        if created:
+            await publish_message(db, item)
         response.status_code = 201 if created else 200
         return item
     except DirectoryError as error:

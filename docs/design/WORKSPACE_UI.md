@@ -9,3 +9,6 @@ is read-only until Phase 6. No fake attachments/calls/stories controls or copied
 
 ## Phase 4 message pane
 The preview is replaced by paginated chronological history, date dividers, sender names in incoming group messages, and a text composer. Enter sends; Shift+Enter inserts a line break. A lost response retains the draft and identifier while the thread stays open; retry reuses that identifier. A single check marks server persistence only. Refresh retrieves new messages; no simulated delivery/read/typing. Switching threads or reloading does not retain unsent draft or retry state.
+
+## Phase 5 real-time workspace
+The existing original thread layout now shows connection status, live messages, single/double check with accessible Sent/Delivered/Read labels, direct peer online/offline presence and expiring typing notices. REST remains available if the WebSocket is temporarily unavailable; reconnect uses exponential backoff and recovers pending deliveries and recent history. Draft/retry state is still local to a selected thread and not retained across reload/navigation. No copied proprietary assets.

@@ -23,7 +23,26 @@ async def require_member(db: AsyncSession, owner_id: int, conversation_id: int):
     return member
 
 
-def view(message: Message, sender_name: str) -> MessageView:
+async def message_statuses(db, ids):
+    rows = (
+        await db.execute(
+            select(
+                MessageReceipt.message_id,
+                func.count(),
+                func.count(MessageReceipt.delivered_at),
+                func.count(MessageReceipt.read_at),
+            )
+            .where(MessageReceipt.message_id.in_(ids))
+            .group_by(MessageReceipt.message_id)
+        )
+    ).all()
+    return {
+        mid: "read" if total == read else "delivered" if total == delivered else "sent"
+        for mid, total, delivered, read in rows
+    }
+
+
+def view(message: Message, sender_name: str, status="sent") -> MessageView:
     return MessageView(
         id=message.id,
         conversation_id=message.conversation_id,
@@ -32,6 +51,7 @@ def view(message: Message, sender_name: str) -> MessageView:
         client_message_id=message.client_message_id,
         body=message.body,
         created_at=message.created_at,
+        status=status,
     )
 
 
@@ -48,7 +68,10 @@ async def history(
         stmt = stmt.where(Message.id < before_id)
     rows = (await db.execute(stmt.order_by(Message.id.desc()).limit(limit + 1))).all()
     more = len(rows) > limit
-    messages = [view(row, name) for row, name in reversed(rows[:limit])]
+    statuses = await message_statuses(db, [row.id for row, _ in rows[:limit]])
+    messages = [
+        view(row, name, statuses.get(row.id, "sent")) for row, name in reversed(rows[:limit])
+    ]
     return MessagePage(
         messages=messages,
         has_more=more,
@@ -116,6 +139,7 @@ async def send_message(
             .where(Conversation.id == conversation_id)
             .values(updated_at=func.max(Conversation.updated_at, now))
         )
-    response = view(message, name)
+    statuses = await message_statuses(db, [message.id])
+    response = view(message, name, statuses.get(message.id, "sent"))
     await db.commit()
     return response, created

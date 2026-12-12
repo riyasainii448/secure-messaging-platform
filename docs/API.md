@@ -15,7 +15,7 @@ Server: connection.ready, message.ack/new, receipt.updated, typing.updated, pres
 group.updated, reaction.updated, error.
 Persist before acknowledging; route only to authorized recipients.
 
-Implemented foundation: GET /health is public and returns 200 {status: ok, database: ready, schema_revision: 0001} only when the SQLite database is readable and at the expected revision; it returns 503 for unavailable/mismatched schema. CORS uses configured exact allowed origins. Directory and conversation-summary endpoints are implemented in Batch 3A; group management and WebSocket events remain proposed. Durable messaging REST is implemented in Phase 4.
+Implemented foundation: GET /health is public and returns 200 {status: ok, database: ready, schema_revision: 0001} only when the SQLite database is readable and at the expected revision; it returns 503 for unavailable/mismatched schema. CORS uses configured exact allowed origins. Directory and conversation-summary endpoints are implemented in Batch 3A; group management remains proposed. Durable messaging REST is implemented in Phase 4; realtime WebSocket, receipts and recovery are implemented in Phase 5.
 
 ## Authentication contracts (Batch 2A, implemented)
 
@@ -73,3 +73,16 @@ Sort updated_at descending then id descending. Search by group name or direct pe
 - Both endpoints expose `id, conversation_id, sender_id, sender_name, client_message_id, body, created_at` (UTC epoch milliseconds). Nonmember 404, unauthenticated 401, invalid input 422, untrusted write Origin 403.
 - New send returns 201; same sender/client ID, conversation and body returns the original 200 response; conflicting reuse returns 409. Message, pending per-recipient receipt rows and conversation activity update commit atomically.
 - Replies are persisted before acknowledgement. Delivery/read transitions, typing and live notification are not yet implemented.
+
+## Realtime communication (Phase 5)
+
+`/ws` uses the same HttpOnly session cookie and exact allowed browser Origin; missing/invalid origin or session is refused. Revalidate session on every event and at least every 5 seconds when idle. The single-process connection hub is intentionally in memory; SQLite remains authoritative for messages and receipts. Bounded connection queues close with 1013 on overflow to trigger reconnect recovery.
+
+Events are JSON `{type,payload}`. Client: `message.send` (conversation_id, client_message_id, body), `message.delivered` / `message.read` (conversation_id, message_ids: 1-100), `typing.start` / `typing.stop` (conversation_id), `presence.get`, `ping`. Server: `connection.ready` / `presence.snapshot` (online_user_ids of co-members), `message.ack` / `message.new` (MessageView), `receipt.updated` (conversation_id, message_id, recipient_id, status, message_status, created_at), `typing.updated` (conversation_id, user_id, name, typing), `presence.updated` (user_id, online), `pong`, `error`. Unauthorized or malformed events receive a generic error. Message and typing fanout is membership-scoped; queued events recheck membership and session prior to delivery.
+
+- REST sends use the same persist-before-broadcast service as socket sends. The existing client uses REST for a reliable idempotent acknowledgement, WebSocket for live updates.
+- `POST /api/conversations/{id}/receipts`: `{message_ids:[...],status:"delivered"|"read"}`; recipient-owned receipts only, active membership and trusted Origin; returns `{updated_ids:[...]}`. Read implies delivered; repeated or downgrade requests are no-ops.
+- `GET /api/messages/pending?after_id=0`: up to 100 undelivered messages for the authenticated recipient in current membership, increasing message ID; client advances cursor and acknowledges delivery in batches. On reconnect browser also refreshes conversation history and list.
+- MessageView now includes aggregate `status` (`sent`, `delivered`, `read`); group status reaches delivered/read only after every original recipient reaches it.
+- Online means at least one connected socket, scoped to shared conversations; last disconnect writes last_seen_at. Typing is ephemeral, sent at bounded intervals by browser, cleared on stop/disconnect and expires locally after 5.5 seconds. Read is acknowledged when an open conversation is in a visible document.
+- Not a multi-instance broker or production security claim. Real E2EE and real identity verification are outside this assignment demo.

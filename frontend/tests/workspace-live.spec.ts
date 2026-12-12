@@ -21,7 +21,7 @@ test.describe("actual workspace with isolated SQLite", () => {
     await list.getByRole("button",{name:/Bob Example/}).click();
     await expect(page.getByRole("heading",{name:"Bob Example"})).toBeVisible();
     await expect(page.getByRole("region",{name:"Selected conversation"})).toContainText("the demo accounts are ready");
-    await expect(page.getByText("Saved messages persist. Refresh to receive new messages until real-time delivery is implemented.")).toBeVisible();
+    await expect(page.getByText("Messages update live.")).toBeVisible();
     await page.getByRole("button",{name:"Clear search"}).click();
     await expect(list.getByRole("listitem")).toHaveCount(4);
   });

@@ -27,8 +27,7 @@ test.describe("durable messaging with isolated database", () => {
       const history=page.getByRole("region",{name:"Message history"});
       await expect(history.getByText(body,{exact:true})).toBeVisible();
       await expect(composer).toHaveValue("");
-      await expect(recipient.getByRole("region",{name:"Message history"}).getByText(body,{exact:true})).toHaveCount(0);
-      await recipient.getByRole("button",{name:"Refresh messages"}).click();
+      // No manual refresh: the recipient receives the WebSocket event.
       await expect(recipient.getByRole("region",{name:"Message history"}).getByText(body,{exact:true})).toBeVisible();
       await page.reload();
       await page.getByRole("list",{name:"Conversations"}).getByRole("button",{name:/Bob Example/}).click();

@@ -19,7 +19,7 @@ Estimated implementation budget: 24 hours including 2 hours contingency.
   - [x] Batch 3A: backend user search, contact add/list/remove, direct conversation creation and authorized summary list/detail.
   - [x] Batch 3B: responsive frontend workspace, contact search/add/remove, direct chat selection, list previews and unread counts; 34/34 browser tests.
 - [x] Core messaging and durable history (3h)
-- [ ] WebSockets, delivery/read/typing/presence (3h)
+- [x] WebSockets, delivery/read/typing/presence (3h)
 - [ ] Group messaging and administration (2h)
 - [ ] Public-source UI research, detailed specification, interface integration (3h)
 - [ ] P1 reactions, dark mode and responsive refinement (2h)
@@ -118,3 +118,10 @@ Batch 1A created the scaffold. Batch 1B installed local dependencies and generat
 - Next.js production build, lint and TypeScript passed. Full Chrome 37/37 passed (12 live and 25 mocked/foundation), including two-user persisted multiline message, lost-response idempotency, narrow group composer.
 - Disposable migrated and seeded test DB only. No new dependencies, CI configuration, deployment or database credentials.
 - Next: Phase 5 WebSocket delivery, receipts, typing and presence, subject to approval.
+
+### Phase 5 verification (2026-12-12)
+- Cookie-authenticated WebSocket with exact Origin and active membership checks, bounded queues, session revalidation, scoped presence and typing; database-authoritative message and receipt transitions.
+- Live browser message updates, durable sent/delivered/read state, typing expiry and presence, exponential reconnect and pending-delivery recovery. REST send stays idempotent. Single-process deployment model; no real E2EE.
+- Five new backend integration tests (real ASGI WebSocket, receipt ownership/monotonicity, group aggregate, session revocation, multi-device presence, pending recovery); full 134/134 passed. Ruff passed.
+- Full Chrome 39/39 passed (14 live and 25 mocked/foundation), including two-user delivered/read/typing/presence and deliberate connection interruption/recovery. Next.js production build, ESLint, TypeScript passed.
+- No dependency installation, CI, deployment, or credential changes. Test database disposable. Next approval: Phase 6 group creation and administration.

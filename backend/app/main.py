@@ -11,6 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.auth import router as auth_router
 from app.api.directory import router as directory_router
 from app.api.messaging import router as messaging_router
+from app.api.realtime import router as realtime_router
 from app.core.config import get_settings
 from app.db.session import get_db_session
 
@@ -28,6 +29,7 @@ app.add_middleware(
 app.include_router(auth_router)
 app.include_router(directory_router)
 app.include_router(messaging_router)
+app.include_router(realtime_router)
 
 
 @app.get("/health")

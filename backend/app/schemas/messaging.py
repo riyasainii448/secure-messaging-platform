@@ -1,5 +1,7 @@
 """Persistent messaging contracts."""
 
+from typing import Literal
+
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
@@ -26,6 +28,7 @@ class MessageView(BaseModel):
     client_message_id: str
     body: str
     created_at: int
+    status: Literal["sent", "delivered", "read"] = "sent"
 
 
 class MessagePage(BaseModel):
