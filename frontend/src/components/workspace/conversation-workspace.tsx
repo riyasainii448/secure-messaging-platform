@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ChevronRight, LogOut, MessageCircle, MessageSquarePlus, Search, UserPlus, Users, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Avatar } from "@/components/auth/fields";
+import { MessageThread } from "./message-thread";
 import { AuthError, authApi, type Profile } from "@/lib/auth-api";
 import { directoryApi, type Contact, type Conversation, type PublicUser } from "@/lib/directory-api";
 
@@ -159,7 +160,13 @@ export function ConversationWorkspace({ profile }: { profile: Profile }) {
       <section className="conversation-pane" aria-label="Selected conversation">
         {selected ? <>
           <header className="conversation-header"><button type="button" className="workspace-icon mobile-back" aria-label="Back to conversations" onClick={() => setSelected(null)}><ArrowLeft size={22} aria-hidden="true" /></button><ConversationAvatar item={selected} /><div className="conversation-copy"><h2>{title(selected)}</h2><small>{selected.type === "group" ? `${selected.member_count} members` : selected.direct_peer?.username ? `@${selected.direct_peer.username}` : "Direct conversation"}</small></div></header>
-          <div className="conversation-preview">{actionError && <p role="alert" className="workspace-feedback error-notice">{actionError}</p>}<span className="preview-kicker">CONVERSATION PREVIEW</span>{selected.last_message ? <><p className="preview-time">{timestamp(selected.last_message.created_at)}</p><div className={`message-preview-bubble${selected.last_message.sender_id === profile.id ? " outgoing" : ""}`}>{selected.last_message.body}</div></> : <p className="muted">No messages yet.</p>}<p className="preview-note">Message history, sending and real-time delivery are the next implementation milestones.</p></div>
+          {actionError && <p role="alert" className="workspace-feedback error-notice">{actionError}</p>}
+          <MessageThread key={selected.id} conversation={selected} ownerId={profile.id} onChanged={(message)=>{
+            if(message) setSelected(current=>current?.id===message.conversation_id?{
+              ...current, updated_at:message.created_at,last_message:message,
+            }:current);
+            setRevision(n=>n+1);
+          }} />
         </> : <div className="conversation-empty"><span className="empty-icon"><MessageCircle size={48} aria-hidden="true" /></span><h2>Select a conversation</h2><p>Choose a chat or start a conversation with a contact.</p><button type="button" className="workspace-small-button" onClick={newChat}>Find a contact <ChevronRight size={16} aria-hidden="true" /></button></div>}
         <div className="workspace-disclaimer">Demonstration only · Messages are not end-to-end encrypted.</div>
       </section>

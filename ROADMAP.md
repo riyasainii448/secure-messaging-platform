@@ -18,7 +18,7 @@ Estimated implementation budget: 24 hours including 2 hours contingency.
 - [x] Contacts and conversation list (2h)
   - [x] Batch 3A: backend user search, contact add/list/remove, direct conversation creation and authorized summary list/detail.
   - [x] Batch 3B: responsive frontend workspace, contact search/add/remove, direct chat selection, list previews and unread counts; 34/34 browser tests.
-- [ ] Core messaging and durable history (3h)
+- [x] Core messaging and durable history (3h)
 - [ ] WebSockets, delivery/read/typing/presence (3h)
 - [ ] Group messaging and administration (2h)
 - [ ] Public-source UI research, detailed specification, interface integration (3h)
@@ -27,7 +27,7 @@ Estimated implementation budget: 24 hours including 2 hours contingency.
 - [ ] Debug contingency (2h)
 
 ## Checkpoint
-GitHub connector read only; no existing remote branch/commits verified. Local .git is untouched.
+GitHub milestone publishing is authorized via the Riya connection only; main is verified through the GitHub connector. Local .git is untouched. The read-only restriction applied at the start of the project.
 Batch 1A created the scaffold. Batch 1B installed local dependencies and generated lockfiles; no CI configuration, commits, pushes, service startup or deployment.
 
 ### Batch 1B verification (2026-12-12)
@@ -110,3 +110,11 @@ Batch 1A created the scaffold. Batch 1B installed local dependencies and generat
   25 mocked contract/foundation cases). First run exposed a test selector matching the Next.js
   route announcer; scoped assertion and Windows failure-log encoding corrected; rerun passed.
 - Disposable DB only; no added dependencies, CI or deployment.
+
+### Phase 4 verification (2026-12-12)
+- Implemented authenticated paginated history, durable text send for direct and existing group chats, idempotent retry and atomic pending receipt creation with conversation activity updates.
+- Original message pane with chronological bubbles, date dividers, group sender names, composer, manual refresh and lost-response retry. No simulated real-time or read/delivery statuses.
+- 14 new backend cases; full backend 129/129 passed, Ruff passed, existing upstream OpenTelemetry deprecation warning.
+- Next.js production build, lint and TypeScript passed. Full Chrome 37/37 passed (12 live and 25 mocked/foundation), including two-user persisted multiline message, lost-response idempotency, narrow group composer.
+- Disposable migrated and seeded test DB only. No new dependencies, CI configuration, deployment or database credentials.
+- Next: Phase 5 WebSocket delivery, receipts, typing and presence, subject to approval.

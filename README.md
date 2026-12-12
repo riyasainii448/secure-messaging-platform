@@ -2,7 +2,7 @@
 
 An original messaging demonstration for the Scaler SDE Full-Stack assignment.
 
-**Status:** Phase 3 complete. Foundation, authentication, seed data, contact discovery and conversation summaries are available through a responsive frontend workspace (115/115 backend tests and 34/34 Chrome browser tests). Message history, sending and real-time messaging remain pending.
+**Status:** Phase 4 adds durable message history and sending to the authenticated responsive workspace. 129/129 backend tests and 37/37 Chrome browser tests passed. Real-time delivery, typing, receipts and group administration remain pending.
 
 ## Requirements
 - Node.js 20.9+ (22 available in the execution environment)
@@ -46,7 +46,7 @@ All four fictional accounts use the configured demo OTP (default `123456`).
 
 The seed creates 4 users, 10 directional contacts, 3 direct chats and 1 group, 10 memberships,
 15 messages and 25 per-recipient receipts (2 sent, 2 delivered, 21 read). It creates no sessions.
-The demo accounts can sign in, view real sample conversation previews, search contacts/conversations, add/remove contacts and create direct chats. Message history/send APIs are still pending.
+The demo accounts can sign in, search contacts/conversations, add/remove contacts, create direct chats, and send and read persistent text messages in direct and existing group chats. Refresh messages to retrieve new messages until WebSocket delivery is implemented. A single check means saved to server, not delivered or read.
 
 ## Demo safety
 Authentication and encryption are simulated by design. The shared configured demo OTP (example 123456)

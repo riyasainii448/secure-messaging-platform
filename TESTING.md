@@ -50,3 +50,6 @@ Four new live Playwright workspace journeys passed: list order, unread and searc
 error and retry. The full 34-test Chrome suite passed on rerun against a disposable migrated
 and seeded DB. Existing 115 backend tests passed. The first 33/34 run had an ambiguous alert
 locator, not a failed application response; scope fixed. Windows failure-log encoding corrected.
+
+## Phase 4
+14 new backend tests: cursor chronology, persisted sender/recipient history, pending receipt rows, preview updates, replay/conflict/concurrency, membership boundaries including rejoin, validation and Origin. Full 129/129 passed; Ruff passed; existing upstream warning. Frontend lint, TypeScript and production build passed. Full 37/37 Chrome suite passed with a disposable migrated and seeded SQLite database: 12 live journeys plus 25 mocked/foundation tests. Three new live journeys exercise multiline two-user messaging and reload, real committed send with lost HTTP response and same-ID retry, and group composer at 320px. No external deployment or cross-browser claim.

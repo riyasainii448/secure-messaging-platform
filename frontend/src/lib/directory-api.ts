@@ -16,7 +16,7 @@ export interface Conversation {
 }
 const BASE = (process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8000/api").replace(/\/+$/, "");
 
-async function request<T>(path: string, method = "GET", body?: object, signal?: AbortSignal): Promise<T> {
+export async function request<T>(path: string, method = "GET", body?: object, signal?: AbortSignal): Promise<T> {
   const controller = new AbortController();
   const cancel = () => controller.abort();
   signal?.addEventListener("abort", cancel, { once: true });
