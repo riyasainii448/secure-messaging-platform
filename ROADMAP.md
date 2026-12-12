@@ -16,6 +16,8 @@ Estimated implementation budget: 24 hours including 2 hours contingency.
   - [x] Batch 2C-2: original responsive frontend authentication integrated with existing FastAPI.
   - [x] Batch 2D: complete authentication acceptance, 100 backend and 30 browser tests; isolated database.
 - [ ] Contacts and conversation list (2h)
+  - [x] Batch 3A: backend user search, contact add/list/remove, direct conversation creation and authorized summary list/detail.
+  - [ ] Batch 3B: integrate contacts and conversation list into the frontend (approval needed).
 - [ ] Core messaging and durable history (3h)
 - [ ] WebSockets, delivery/read/typing/presence (3h)
 - [ ] Group messaging and administration (2h)
@@ -88,3 +90,13 @@ Batch 1A created the scaffold. Batch 1B installed local dependencies and generat
 - A first successful browser run had a transient Windows temporary database deletion error; runner now waits for Windows file handles and reports deferred cleanup if needed. Rerun exited 0, no cleanup warning.
 - No external DB credentials required. No GitHub, CI or deployment changes.
 - Contacts/conversation APIs, durable messaging, WebSocket and groups are the next milestones.
+
+### Batch 3A verification (2026-12-12)
+- Seven new authenticated endpoints; no schema migration required.
+- Directory searches username/display name or complete international phone; public results omit phone.
+- Directional contacts; duplicate/self/unknown checks, idempotent removal does not delete chats.
+- Canonical direct conversation creation, atomic membership and idempotency under concurrency.
+- Current-member-only summaries with last visible message, unread count, peer/group metadata,
+  activity ordering, pagination and search. Former members cannot access summaries.
+- 15 new integration tests passed against disposable migrated/seeded SQLite; full backend regression 115/115 passed.
+- Frontend contact/list integration, message persistence API, groups and WebSockets still pending.

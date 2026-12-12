@@ -2,10 +2,11 @@
 Authentication REST (implemented): registration/login unauthenticated, me authenticated, logout idempotent.
 POST /api/auth/register, /api/auth/login, /api/auth/logout; GET /api/auth/me.
 
+Implemented directory REST: GET /api/users/search?q=; GET/POST /api/contacts; DELETE /api/contacts/{user_id}; GET /api/conversations; POST /api/conversations/direct; GET /api/conversations/{id}.
+
 Remaining proposed protected REST:
-PATCH /api/users/me; GET /api/users/search?q=; GET/POST /api/contacts; DELETE /api/contacts/{user_id}.
-GET /api/conversations; POST /api/conversations/direct; POST /api/conversations/groups;
-GET/PATCH /api/conversations/{id}; GET/POST /api/conversations/{id}/members;
+PATCH /api/users/me; POST /api/conversations/groups;
+PATCH /api/conversations/{id}; GET/POST /api/conversations/{id}/members;
 DELETE /api/conversations/{id}/members/{user_id}; GET /api/conversations/{id}/messages.
 GET /api/messages/{id}/receipts; GET /health.
 WebSocket /ws: authenticated session and exact Origin validation; event envelope type/request_id/payload.
@@ -14,7 +15,7 @@ Server: connection.ready, message.ack/new, receipt.updated, typing.updated, pres
 group.updated, reaction.updated, error.
 Persist before acknowledging; route only to authorized recipients.
 
-Implemented foundation: GET /health is public and returns 200 {status: ok, database: ready, schema_revision: 0001} only when the SQLite database is readable and at the expected revision; it returns 503 for unavailable/mismatched schema. CORS uses configured exact allowed origins. All non-auth application endpoints and WebSocket events remain proposed.
+Implemented foundation: GET /health is public and returns 200 {status: ok, database: ready, schema_revision: 0001} only when the SQLite database is readable and at the expected revision; it returns 503 for unavailable/mismatched schema. CORS uses configured exact allowed origins. Directory and conversation-summary endpoints are implemented in Batch 3A; message, group management and WebSocket events remain proposed.
 
 ## Authentication contracts (Batch 2A, implemented)
 
@@ -41,3 +42,26 @@ without Origin. Browser clients on the configured local frontend should use cred
 Auth responses are not cached; logout is idempotent. Auth attempts are limited to 20 per minute
 per client IP in the single backend process. This is demo-only and not a replacement for real
 verification, distributed rate limiting or production abuse prevention.
+
+## Contacts and conversation summaries (implemented, Batch 3A)
+All routes require valid session cookies. Writes also require trusted Origin.
+
+| Method | Endpoint | Request | Success |
+|---|---|---|---|
+| GET | /api/users/search | q (required), limit=20 | public user list |
+| GET | /api/contacts | q optional, limit=50, offset=0 | contact list |
+| POST | /api/contacts | user_id positive integer | 201 contact |
+| DELETE | /api/contacts/{user_id} | none | 204 idempotent |
+| GET | /api/conversations | q optional, limit=50, offset=0 | conversation summaries |
+| POST | /api/conversations/direct | contact_user_id positive integer | 201 new / 200 existing summary |
+| GET | /api/conversations/{id} | none | summary, active membership only |
+
+Public user fields: id, username, display_name, avatar_url, last_seen_at (no phone).
+Contact fields: user (public), created_at. Contact search by name/username or exact international
+phone; user search excludes self. Duplicate add returns 409, self-target 400, missing user 404.
+Contact removal is directional and does not delete conversation or history.
+Direct conversation does not require pre-existing contact; sorted pair key prevents duplicates.
+Summary fields: id, type, name, avatar_url, updated_at, member_count, direct_peer (public or null),
+last_message (id, sender_id, body, created_at or null), unread_count. Active membership only;
+preview and unread counts exclude history before current joined_at. Nonmember detail returns 404.
+Sort updated_at descending then id descending. Search by group name or direct peer.

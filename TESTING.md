@@ -36,3 +36,10 @@ The cleanup handling was corrected and the complete test runner subsequently exi
 Run from backend via python -m scripts.auth_ui_smoke with PLAYWRIGHT_BROWSER_CHANNEL=chrome
 after building frontend. It does not use or modify the actual local database. Other browser engines
 and full messaging runtime are pending. No Playwright browser download required for this run.
+
+## Batch 3A
+15 new test cases passed: all 7 endpoints reject anonymous clients; directory privacy and literal
+search; contact add/duplicate/remove/directionality; ordered summaries and unread previews;
+canonical direct creation, concurrent idempotency, contact removal preserves history, current
+membership/visibility boundary, and cross-origin mutation rejection. Tests use isolated migrated
+SQLite, not actual demo DB. Full backend regression 115/115 passed, one existing upstream warning; Ruff passed.
