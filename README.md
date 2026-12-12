@@ -2,7 +2,7 @@
 
 An original messaging demonstration for the Scaler SDE Full-Stack assignment.
 
-**Status:** Phase 8 deployment-ready candidate: 164/164 backend tests and 43/43 Chrome tests passed locally; the [first GitHub Actions run](https://github.com/riyasainii448/secure-messaging-platform/actions/runs/49006949694) passed Linux backend/Chromium, build and container gateway/restart persistence checks. Public hosted deployment remains pending.
+**Status:** Pre-deployment landing refinement: 164/164 backend tests and 45/45 Chrome tests passed locally; the [first GitHub Actions run](https://github.com/riyasainii448/secure-messaging-platform/actions/runs/49006949694) passed Linux backend/Chromium, build and container gateway/restart persistence checks. Public hosted deployment remains pending.
 
 ## Requirements
 - Node.js 20.9+ (22 available in the execution environment)
@@ -35,6 +35,39 @@ npm run dev
 On macOS/Linux use `cp` instead of `Copy-Item`. Open http://localhost:3000. Use localhost consistently (not a mixture of localhost and 127.0.0.1) so cookie origin and configured CORS match.
 
 **Testing:** From `backend/`, run `python -m pytest -q` using the activated environment and `python -m alembic check` after migration. From `frontend/`, run `npm run lint`, `npm run typecheck`, `npm run build`. To run the live browser suite, install Playwright Chromium with `npx playwright install chromium` (or use installed Chrome with `PLAYWRIGHT_BROWSER_CHANNEL=chrome`), build with the local API base, then run `python -m scripts.auth_ui_smoke` from backend. The runner starts isolated migrated/seeded services and stops its own processes; it never uses your existing sample database.
+
+## Windows VS Code Command Prompt (cmd.exe)
+
+From the folder where you want the project:
+```cmd
+git clone https://github.com/riyasainii448/secure-messaging-platform.git
+cd secure-messaging-platform
+code .
+```
+If already cloned, run `git pull --ff-only origin main` from the existing root instead.
+In VS Code, choose **Terminal > New Terminal > Command Prompt**. Open two terminals.
+
+Backend terminal (from repository root):
+```cmd
+cd backend
+python -m venv .venv
+.venv\Scripts\activate.bat
+python -m pip install -r requirements-dev.txt -c requirements.lock.txt
+if not exist .env copy .env.example .env
+set SEED_DEMO=1
+python -m scripts.bootstrap
+python -m uvicorn app.main:app --reload --host localhost --port 8000
+```
+Frontend terminal (from repository root):
+```cmd
+cd frontend
+if not exist .env.local copy .env.example .env.local
+npm ci
+npm run dev
+```
+Visit **http://localhost:3000** for the public landing page, use Sign up or Log in, or visit `/chats` for the protected workspace. For the seeded demo sign in as `demo_alice` with OTP `123456`. Use a private/incognito window for another demo user. These are not real credentials or real encryption.
+
+Landing UI: edit `frontend/src/app/page.tsx` and `frontend/src/app/landing.module.css`; chat workspace styles remain in `frontend/src/app/globals.css`. See [landing reference analysis](docs/research/LANDING_PAGE_RESEARCH.md).
 
 ## Architecture
 Next.js + TypeScript client; FastAPI REST/WebSocket backend; SQLAlchemy + SQLite.

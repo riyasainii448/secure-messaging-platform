@@ -68,3 +68,6 @@ Five real ASGI WebSocket/REST integration tests with disposable migrated SQLite:
 
 ### Hosted CI result
 [Run #1](https://github.com/riyasainii448/secure-messaging-platform/actions/runs/49006949694) tested commit `33a6b3222c5a0d054441f485c48277817ce6b770`: success. Logs verified Linux 164/164 backend tests (17.75s), official Chromium 43/43 (1.5m), Compose build/start, gateway authentication/HTTP/WS, and persisted message after restart. No public service deployed; container verification used disposable local CI stack.
+
+## Pre-deployment landing refinement
+Local full backend suite 164/164 passed (existing deprecation warning), Ruff passed. Frontend production build, TypeScript and ESLint passed. Full Chrome suite 45/45 passed (2.2m), including new public landing backend-outage/navigation and narrow viewport/reduced-motion/scroll checks. Existing root-session tests now visit `/login`; keyboard test validates the new home link then walks to form fields. Desktop/mobile screenshots inspected; no public deployment.

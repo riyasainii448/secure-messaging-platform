@@ -63,7 +63,7 @@ async function startRegistration(page: Page, username = "demo_new", otp = "12345
 
 test("username sign in, session restore, logout and guarded route", async ({ page }) => {
   const { requests } = await contract(page);
-  await page.goto("/");
+  await page.goto("/login");
   await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
   await fillUsername(page, "  DEMO_ALICE ");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
@@ -189,7 +189,7 @@ test("logout failure does not pretend to sign out",async({page})=>{
 });
 test("session outage can be retried",async({page})=>{
   const {options}=await contract(page,{meStatus:503});
-  await page.goto("/");
+  await page.goto("/login");
   await expect(page.getByRole("heading",{name:"Connection unavailable"})).toBeVisible();
   options.meStatus=401;
   await page.getByRole("button",{name:"Retry"}).click();
@@ -211,7 +211,10 @@ test("keyboard-only login is operable and focus visible", async ({ page }) => {
   await contract(page);
   await signInForm(page);
   await page.keyboard.press("Tab");
-  await expect(page.getByRole("radio", {name:"Username"})).toBeFocused();
+  await expect(page.getByRole("link", {name:"Return to homepage"}).filter({visible:true}).first()).toBeFocused();
+  const usernameRadio=page.getByRole("radio", {name:"Username"});
+  for(let i=0;i<3 && !(await usernameRadio.evaluate(el=>el===document.activeElement));i++) await page.keyboard.press("Tab");
+  await expect(usernameRadio).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(page.getByRole("textbox",{name:"Username",exact:true})).toBeFocused();
   await page.keyboard.type("demo_alice");

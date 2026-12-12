@@ -153,3 +153,10 @@ Batch 1A created the scaffold. Batch 1B installed local dependencies and generat
 ### Phase 8 hosted CI verification
 - First public GitHub Actions run passed all 19 executed steps; failure-only logging was skipped. Verified logs: Linux 164 backend tests and 43 official Chromium tests passed; Compose images built, gateway REST/auth and WebSocket smoke succeeded, and message persisted after backend restart.
 - Tested code commit: `33a6b3222c5a0d054441f485c48277817ce6b770`. [CI run #1](https://github.com/riyasainii448/secure-messaging-platform/actions/runs/49006949694). Phase 8 is complete; Phase 9 public HTTPS hosting and submission link remain pending separate approval.
+
+### Pre-deployment landing page refinement (2026-12-12)
+- Public homepage at `/`, original responsive visual composition with section navigation, animated chat illustrations, six content areas, signup/login, and footer. Public page works independently of API; login/register retain session guards and chats remains protected.
+- Reviewed official public Signal homepage section types; no copied images, proprietary fonts, branding or text. Clearly labels demo security and future calls.
+- Added Windows cmd.exe checkout/setup instructions, explicit environment and bootstrap details, and return-home links from authentication.
+- Local verification: 164/164 backend, 45/45 Chrome browser tests, production build, ESLint, TypeScript, Ruff all passed. First browser run 44/45 revealed the newly added accessible homepage link changes expected tab order; corrected the keyboard test, rerun passed. Inspected full desktop and 320px mobile screenshots; made small original avatars eager to load.
+- Public deployment remains pending explicit approval.

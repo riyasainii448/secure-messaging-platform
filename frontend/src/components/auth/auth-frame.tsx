@@ -1,4 +1,5 @@
 import { MessageSquare, MessageSquareMore, ShieldAlert } from "lucide-react";
+import Link from "next/link";
 import type { ReactNode } from "react";
 
 export function ProjectMark() {
@@ -14,7 +15,7 @@ export function AuthFrame({ children }: { children: ReactNode }) {
   return (
     <main className="auth-shell">
       <aside className="identity-panel" aria-label="About this demonstration">
-        <div className="identity-brand"><ProjectMark /><span>Secure Messaging<br />Platform</span></div>
+        <Link href="/" className="identity-brand" aria-label="Return to homepage"><ProjectMark /><span>Secure Messaging<br />Platform</span></Link>
         <div className="identity-content">
           <div className="message-art" aria-hidden="true">
             <div className="art-card art-card-first"><span className="art-avatar">A</span><div><i /><i /></div></div>
@@ -28,8 +29,8 @@ export function AuthFrame({ children }: { children: ReactNode }) {
       </aside>
       <section className="auth-side">
         <div className="auth-content">
-          <div className="mobile-brand"><ProjectMark /><span>Secure Messaging Platform</span></div>
-          <div className="desktop-brand"><ProjectMark /><span>Secure Messaging Platform</span></div>
+          <Link href="/" className="mobile-brand" aria-label="Return to homepage"><ProjectMark /><span>Secure Messaging Platform</span></Link>
+          <Link href="/" className="desktop-brand" aria-label="Return to homepage"><ProjectMark /><span>Secure Messaging Platform</span></Link>
           {children}
           <p className="mobile-warning"><ShieldAlert size={16} aria-hidden="true" /> Demo only. Verification is simulated; messages are not end-to-end encrypted.</p>
         </div>

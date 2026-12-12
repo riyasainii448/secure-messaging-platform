@@ -244,3 +244,5 @@ textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .workspace-toast{position:fixed;bottom:20px;right:20px;z-index:5;display:flex;align-items:center;gap:8px;max-width:min(340px,calc(100vw - 24px));padding:10px 12px;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:12px;box-shadow:0 8px 25px #1115;overflow-wrap:anywhere}.workspace-toast button{display:grid;place-items:center;min-width:44px;min-height:44px;flex:none;color:var(--muted)}
 .coming-soon-list li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px;background:var(--sidebar);border-radius:8px;font-size:13px}.coming-soon{color:var(--muted);font-size:11px;flex:none}.last-seen{font-size:11px!important}
 @media(max-width:760px){.workspace-toast{right:12px;bottom:72px}.conversation-filters button{min-height:40px}}
+
+.identity-brand,.mobile-brand,.desktop-brand{color:var(--text)}
