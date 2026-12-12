@@ -1,0 +1,72 @@
+name: Test the messaging platform
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      NEXT_PUBLIC_API_BASE: http://localhost:8000/api
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.10'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - name: Install backend dependencies
+        working-directory: backend
+        run: python -m pip install -r requirements-dev.txt -c requirements.lock.txt
+      - name: Backend lint and tests
+        working-directory: backend
+        run: |
+          python -m ruff check app alembic tests scripts
+          python -m pip check
+          python -m pytest -q
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+      - name: Frontend quality and production build
+        working-directory: frontend
+        run: |
+          npm run lint
+          npm run typecheck
+          npm run build
+      - name: Install official Chromium for Playwright
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+      - name: Real browser journeys with temporary database
+        working-directory: backend
+        run: python -m scripts.auth_ui_smoke
+      - name: Validate deployment configuration
+        run: docker compose --env-file deploy/ci.env config --quiet
+      - name: Build and start disposable Compose stack
+        run: docker compose --env-file deploy/ci.env up --build -d --wait
+      - name: Test reverse proxy, database and WebSocket
+        working-directory: backend
+        run: python -m scripts.deployment_smoke
+      - name: Restart backend and verify persisted data
+        run: |
+          docker compose --env-file deploy/ci.env restart backend
+          cd backend
+          python -m scripts.deployment_smoke --verify
+      - name: Show Compose logs on failure
+        if: failure()
+        run: docker compose --env-file deploy/ci.env logs --tail 80
+      - name: Stop disposable Compose stack
+        if: always()
+        run: docker compose --env-file deploy/ci.env down
