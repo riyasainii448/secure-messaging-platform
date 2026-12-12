@@ -24,3 +24,8 @@ The page is public and has no dependency on auth API availability. Login/registe
 - `frontend/src/app/landing.module.css`: responsive layout, styles and keyframes, original system typography.
 - `frontend/tests/landing.spec.ts`: public route, actual navigation, backend outage behavior, viewport/scroll and reduced motion.
 - Auth frames link to the public homepage; existing session tests directly use `/login`.
+
+## Public-site refinement, 2026-12-13
+Reviewed the public homepage again and the public help center (https://support.signal.org/hc/en-us), blog (https://signal.org/blog/), and developer documentation (https://signal.org/docs/). Adapted section categories and navigation, not their exact expression. The public header now links to original Help, Blog, Developers and Our mission pages; English-only selector explicitly indicates other languages are coming soon. Get started links to registration; no donation call to action.
+
+The homepage uses an original pale-blue photo-led hero with a moving phone mockup and original illustrated plant banner. Two new generated original photographic assets (`frontend/public/landing-hero-original.webp` and `frontend/public/landing-blog-original.webp`) depict fictional people in a cafe and a humorous coding desk, respectively. Both are optimized WebP files; no Signal assets, font files or exact UI are copied. The support page provides original local searchable FAQ content and is explicitly not official support; the other pages contain user-requested lighthearted assignment copy.

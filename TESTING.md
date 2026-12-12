@@ -71,3 +71,5 @@ Five real ASGI WebSocket/REST integration tests with disposable migrated SQLite:
 
 ## Pre-deployment landing refinement
 Local full backend suite 164/164 passed (existing deprecation warning), Ruff passed. Frontend production build, TypeScript and ESLint passed. Full Chrome suite 45/45 passed (2.2m), including new public landing backend-outage/navigation and narrow viewport/reduced-motion/scroll checks. Existing root-session tests now visit `/login`; keyboard test validates the new home link then walks to form fields. Desktop/mobile screenshots inspected; no public deployment.
+## Public website refinement
+Frontend ESLint, TypeScript and production build passed. Four targeted Playwright Chrome landing tests passed against the production server on port 3100, including desktop/mobile navigation, language selector, searchable mock help, public page links and reduced motion. Full isolated browser runner was not rerun locally because the existing user server occupies port 3000; it was left untouched. Earlier full backend (164/164) and Chrome (45/45) results remain the baseline, not a new full regression result. Hosted CI for this update is tracked separately.

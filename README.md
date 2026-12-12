@@ -2,7 +2,7 @@
 
 An original messaging demonstration for the Scaler SDE Full-Stack assignment.
 
-**Status:** Pre-deployment landing refinement: 164/164 backend tests and 45/45 Chrome tests passed locally; the [first GitHub Actions run](https://github.com/riyasainii448/secure-messaging-platform/actions/runs/49006949694) passed Linux backend/Chromium, build and container gateway/restart persistence checks. Public hosted deployment remains pending.
+**Status:** Public landing refinement: four targeted Chrome tests, ESLint, TypeScript and production build passed for the latest public pages. Previous full regression: 164/164 backend tests and 45/45 Chrome tests passed locally; the [first GitHub Actions run](https://github.com/riyasainii448/secure-messaging-platform/actions/runs/49006949694) passed Linux backend/Chromium, build and container gateway/restart persistence checks. Public hosted deployment remains pending.
 
 ## Requirements
 - Node.js 20.9+ (22 available in the execution environment)
@@ -67,7 +67,7 @@ npm run dev
 ```
 Visit **http://localhost:3000** for the public landing page, use Sign up or Log in, or visit `/chats` for the protected workspace. For the seeded demo sign in as `demo_alice` with OTP `123456`. Use a private/incognito window for another demo user. These are not real credentials or real encryption.
 
-Landing UI: edit `frontend/src/app/page.tsx` and `frontend/src/app/landing.module.css`; chat workspace styles remain in `frontend/src/app/globals.css`. See [landing reference analysis](docs/research/LANDING_PAGE_RESEARCH.md).
+Public pages: `/help`, `/blog`, `/developers`, `/mission`; English-only language selector and Get started links. Landing UI: edit `frontend/src/app/page.tsx` and `frontend/src/app/landing.module.css`; shared public navigation and pages use `frontend/src/components/public/`; chat workspace styles remain in `frontend/src/app/globals.css`. See [landing reference analysis](docs/research/LANDING_PAGE_RESEARCH.md).
 
 ## Architecture
 Next.js + TypeScript client; FastAPI REST/WebSocket backend; SQLAlchemy + SQLite.

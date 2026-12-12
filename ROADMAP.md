@@ -7,7 +7,7 @@ Estimated implementation budget: 24 hours including 2 hours contingency.
 - [x] Batch 1B: dependencies installed; resolved versions, dependency tree and static checks verified.
 - [x] Batch 1C: eight database models, SQLite engine, Alembic revision 0001, local initialized database, 42 passing database tests.
 - [x] Batch 1D: health endpoint, successful Next.js production build, live localhost smoke, 48 backend tests and 2 Chrome tests. Phase 1 accepted.
- 
+
 ## Remaining milestones
 - [x] Authentication and sample users (2h)
   - [x] Batch 2A: backend registration, login/logout, profile lookup, session expiry/revocation and verification.
@@ -160,3 +160,8 @@ Batch 1A created the scaffold. Batch 1B installed local dependencies and generat
 - Added Windows cmd.exe checkout/setup instructions, explicit environment and bootstrap details, and return-home links from authentication.
 - Local verification: 164/164 backend, 45/45 Chrome browser tests, production build, ESLint, TypeScript, Ruff all passed. First browser run 44/45 revealed the newly added accessible homepage link changes expected tab order; corrected the keyboard test, rerun passed. Inspected full desktop and 320px mobile screenshots; made small original avatars eager to load.
 - Public deployment remains pending explicit approval.
+
+### Public website refinement (2026-12-13)
+- Added a shared public navigation, responsive menu, English-only language selector, original plant call-to-action and photo-led homepage.
+- Added mock Help with local search, a playful Blog, Developers attribution and Mission page. Original generated photos and CSS illustrations; no copied Signal assets or exact branded interface.
+- Production build, ESLint, TypeScript and four targeted Playwright Chrome tests passed. Existing server on port 3000 was preserved; used port 3100 for production-browser verification. No backend changes, deployment or cost.

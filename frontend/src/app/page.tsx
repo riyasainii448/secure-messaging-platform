@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, CheckCheck, ChevronRight, CircleEllipsis, Github, Heart, MessageCircle, MoreHorizontal, Send, ShieldCheck, Smile, Users, Video, Sparkles, LockKeyhole, Radio, Smartphone } from "lucide-react";
-import { ProjectMark } from "@/components/auth/auth-frame";
+import { ArrowRight, CheckCheck, ChevronRight, Github, Heart, MessageCircle, Send, ShieldCheck, Smile, Users, Video, Sparkles, LockKeyhole, Radio, Smartphone } from "lucide-react";
+import { PublicHeader, PlantBanner, PublicFooter } from "@/components/public/public-shell";
 import styles from "./landing.module.css";
 
 export const metadata: Metadata = {
@@ -19,15 +19,7 @@ function HeroPreview() {
   return <div className={styles.heroArt} aria-hidden="true">
     <div className={styles.orbitOne} /><div className={styles.orbitTwo} />
     <span className={styles.artBadge}><Radio size={16} /> Live chat demo</span>
-    <div className={styles.desktopMock}>
-      <div className={styles.mockTop}><span><i/><i/><i/></span><span>Conversations</span><MoreHorizontal size={17} /></div>
-      <div className={styles.mockBody}>
-        <div className={styles.mockSidebar}><div className={styles.mockSearch}>Search chats</div>
-          {[[1,"Alice","See you soon!"],[3,"Weekend plans","Dana: Sounds good"],[2,"Bob","Thanks for sharing"],[4,"Charlie","Hello there!"]].map(([n,name,last],i)=><div className={`${styles.mockRow} ${i===0?styles.mockSelected:""}`} key={name}><Avatar n={Number(n)} size={29}/><div><b>{name}</b><small>{last}</small></div></div>)}
-        </div>
-        <div className={styles.mockThread}><div className={styles.mockHeader}><Avatar n={1} size={31}/><div><b>Alice Example</b><small>Online</small></div><CircleEllipsis size={18}/></div><div className={styles.mockMessages}><span className={styles.mockDate}>Today</span><div className={styles.incoming}>Hey! Are you free this weekend?</div><div className={styles.outgoing}>Absolutely! Let’s get together. <CheckCheck size={13}/></div><div className={styles.incoming}>Perfect. I’ll make a group 😊</div><div className={styles.miniReaction}>💜 1</div></div><div className={styles.mockComposer}>Write a message <Send size={15}/></div></div>
-      </div>
-    </div>
+    <div className={styles.photoFrame}><Image src="/landing-hero-original.webp" alt="" width={1200} height={800} loading="eager" className={styles.heroPhoto}/></div>
     <div className={styles.phoneMock}><div className={styles.phoneNotch}/><div className={styles.phoneHead}><Avatar n={3} size={32}/><div><b>Weekend crew</b><small>4 members</small></div></div><div className={styles.phoneContent}><span className={styles.mockDate}>Today</span><div className={styles.phoneBubble}><b>Dana</b>Anyone up for coffee? ☕</div><div className={styles.phoneReply}>Count me in!</div><div className={styles.phoneBubble}><b>Charlie</b>See you all at 4 ✨</div><div className={styles.phoneTyping}><i/><i/><i/></div></div><div className={styles.phoneComposer}>Message <Send size={14}/></div></div>
     <div className={styles.floatingReaction}>✨ <span>Good moments.<br/><b>Shared instantly.</b></span></div>
   </div>;
@@ -50,13 +42,10 @@ const features = [
 export default function Home() {
   return <div className={styles.page}>
     <a className={styles.skip} href="#content">Skip to content</a>
-    <header className={styles.header}><div className={styles.navInner}>
-      <Link className={styles.brand} href="/" aria-label="Secure Messaging Platform home"><ProjectMark/><span>Secure Messaging <b>Platform</b></span></Link>
-      <nav className={styles.nav} aria-label="Main navigation"><a href="#features">Features</a><a href="#safety">Demo safety</a><a href="#project">About</a></nav>
-      <div className={styles.navActions}><Link href="/login" className={styles.login}>Log in</Link><Link href="/register" className={styles.navPrimary}>Sign up <ArrowRight size={16}/></Link></div>
-    </div></header>
+    <PublicHeader/>
+    <PlantBanner/>
     <main id="content">
-      <section className={styles.hero}><div className={styles.heroInner}><div className={styles.heroCopy}><span className={styles.kicker}><span/> YOUR CONVERSATIONS, SIMPLIFIED</span><h1>Stay close.<br/> <em>Keep talking.</em></h1><p>A thoughtful messaging experience for your everyday conversations. Connect with friends, share a moment, and bring your favorite people together.</p><div className={styles.heroActions}><Link href="/register" className={styles.primary}>Create an account <ArrowRight size={21}/></Link><Link href="/login" className={styles.secondary}>Log in <ChevronRight size={18}/></Link></div><div className={styles.demoNote}><ShieldCheck size={19}/> Assignment demo · No download required</div></div><HeroPreview/></div></section>
+      <section className={styles.hero}><div className={styles.heroInner}><div className={styles.heroCopy}><span className={styles.kicker}><span/> YOUR CONVERSATIONS, SIMPLIFIED</span><h1>Stay close.<br/> <em>Keep talking.</em></h1><p>A thoughtful messaging experience for your everyday conversations. Connect with friends, share a moment, and bring your favorite people together.</p><div className={styles.heroActions}><Link href="/register" className={styles.primary}>Get started <ArrowRight size={21}/></Link><Link href="/login" className={styles.secondary}>Log in <ChevronRight size={18}/></Link></div><div className={styles.demoNote}><ShieldCheck size={19}/> Assignment demo · No download required</div></div><HeroPreview/></div></section>
       <section className={styles.why} id="features"><div className={styles.sectionIntro}><span className={styles.kicker}>MADE FOR CONNECTION</span><h2>Everything that makes<br className={styles.desktopBreak}/> a conversation feel natural.</h2><p>Explore a simple, responsive messaging workspace built around the people in your life.</p></div>
         <div className={styles.privacy} id="safety"><div className={styles.privacyArt} aria-hidden="true"><div className={styles.privacyOrbit}/><div className={styles.shieldCard}><LockKeyhole size={52} strokeWidth={1.65}/><span>Demo session</span><div><i/><i/><i/><i/><i/><i/></div></div><div className={styles.securityPill}><ShieldCheck size={21}/> Account access</div><div className={styles.securityPillTwo}><CheckCheck size={20}/> Message status</div></div><div className={styles.privacyCopy}><span className={styles.kicker}>BUILT WITH CARE</span><h2>Know what your conversations are protected by.</h2><p>Explore session authentication, conversation membership checks and persistent messaging in an educational web app.</p><div className={styles.safetyNotice}><ShieldCheck size={22}/><span><b>Demonstration only.</b> Verification is simulated and messages are not end-to-end encrypted. Please use fictional information.</span></div></div></div>
         <div className={styles.featureGrid}>{features.map(({kind,title,description,label,Icon})=><article className={styles.featureCard} key={kind}><FeatureArt kind={kind}/><div className={styles.cardCopy}><span className={styles.cardLabel}><Icon size={16}/>{label}</span><h3>{title}</h3><p>{description}</p></div></article>)}</div>
@@ -64,6 +53,6 @@ export default function Home() {
       <section className={styles.focusSection}><div className={styles.focusInner}><div><span className={styles.kicker}>LESS DISTRACTION</span><h2>Make space for<br/>the good stuff.</h2><p>Just your conversations, contacts, and groups. No advertising panels or distracting feed in this demo workspace.</p><Link href="/chats" className={styles.textLink}>Explore the workspace <ArrowRight size={19}/></Link></div><div className={styles.focusArt} aria-hidden="true"><div className={styles.focusRing}/><div className={styles.focusCenter}><MessageCircle size={74} strokeWidth={1.6}/></div><div className={styles.focusPersonOne}><Avatar n={1} size={76}/></div><div className={styles.focusPersonTwo}><Avatar n={3} size={76}/></div><div className={styles.focusPersonThree}><Avatar n={5} size={76}/></div><div className={styles.focusPersonFour}><Avatar n={6} size={76}/></div><span className={styles.focusSparkle}>✦</span></div></div></section>
       <section className={styles.finalSection} id="project"><div className={styles.finalInner}><div><span className={styles.kicker}>OPEN THE WEB APP</span><h2>Start a conversation today.</h2><p>Try the full-stack assignment demonstration right in your browser. The source code and engineering notes are available on GitHub.</p></div><div className={styles.finalActions}><Link href="/register" className={styles.primary}>Sign up <ArrowRight size={20}/></Link><Link href="/login" className={styles.secondary}>Log in <ChevronRight size={18}/></Link><a href="https://github.com/riyasainii448/secure-messaging-platform" className={styles.repoLink}><Github size={20}/> View source</a></div></div></section>
     </main>
-    <footer className={styles.footer}><div className={styles.footerGrid}><div><Link href="/" className={styles.brand}><ProjectMark/><span>Secure Messaging <b>Platform</b></span></Link><p>An independent educational project. Not affiliated with Signal.</p></div><div><h3>Explore</h3><a href="#features">Features</a><a href="#safety">Demo safety</a><a href="#project">About the project</a></div><div><h3>Web app</h3><Link href="/register">Sign up</Link><Link href="/login">Log in</Link><Link href="/chats">Conversations</Link></div><div><h3>Resources</h3><a href="https://github.com/riyasainii448/secure-messaging-platform">GitHub repository</a><a href="https://github.com/riyasainii448/secure-messaging-platform/blob/main/README.md">Setup guide</a></div></div><div className={styles.footerBottom}><span>Secure Messaging Platform · SDE assignment demo</span><a href="#content">Back to top ↑</a></div></footer>
+    <PublicFooter/>
   </div>;
 }
