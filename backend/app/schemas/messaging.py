@@ -34,6 +34,12 @@ class ReplyView(BaseModel):
     created_at: int
 
 
+class AttachmentView(BaseModel):
+    filename: str
+    content_type: str
+    size: int
+
+
 class MessageView(BaseModel):
     id: int
     conversation_id: int
@@ -46,6 +52,7 @@ class MessageView(BaseModel):
     reactions: list[ReactionView] = Field(default_factory=list)
     reply_to: ReplyView | None = None
     reply_unavailable: bool = False
+    attachment: AttachmentView | None = None
 
 
 class MessagePage(BaseModel):

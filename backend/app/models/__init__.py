@@ -1,10 +1,11 @@
-"""Public ORM models; importing this module registers all eight tables."""
+"""Public ORM models; importing this module registers all application tables."""
 
 from app.models.entities import (
     Contact,
     Conversation,
     ConversationMember,
     Message,
+    MessageAttachment,
     MessageReaction,
     MessageReceipt,
     User,
@@ -16,6 +17,7 @@ __all__ = [
     "Conversation",
     "ConversationMember",
     "Message",
+    "MessageAttachment",
     "MessageReaction",
     "MessageReceipt",
     "User",

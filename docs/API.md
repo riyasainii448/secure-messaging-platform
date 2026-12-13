@@ -12,7 +12,7 @@ Server: connection.ready, message.ack/new, receipt.updated, typing.updated, pres
 group.updated, reaction.updated, profile.updated, presence.snapshot, pong, error.
 Persist before acknowledging; route only to authorized recipients.
 
-Implemented foundation: GET /health is public and returns 200 {status: ok, database: ready, schema_revision: 0002} only when the SQLite database is readable and at the expected revision; it returns 503 for unavailable/mismatched schema. CORS uses configured exact allowed origins. Directory and conversation-summary endpoints are implemented in Batch 3A; group management is implemented in Phase 6. Durable messaging REST is implemented in Phase 4; realtime WebSocket, receipts and recovery are implemented in Phase 5.
+Implemented foundation: GET /health is public and returns 200 {status: ok, database: ready, schema_revision: 0003} only when the SQLite database is readable and at the expected revision; it returns 503 for unavailable/mismatched schema. CORS uses configured exact allowed origins. Directory and conversation-summary endpoints are implemented in Batch 3A; group management is implemented in Phase 6. Durable messaging REST is implemented in Phase 4; realtime WebSocket, receipts and recovery are implemented in Phase 5.
 
 ## Authentication contracts (Batch 2A, implemented)
 
@@ -111,3 +111,7 @@ Phase 8: WebSocket accepts UTF-8 JSON text only, maximum 16,000 encoded bytes an
 
 ## Quoted replies (revision 0002)
 The optional positive integer `reply_to_id` may be omitted or null for a normal message. It must refer to a message in the same conversation visible to the sender's current membership. Missing, cross-conversation or pre-join targets return 404. A retry must preserve the same body, conversation and quote reference or receive 409. No client-supplied quoted text is trusted. The server derives a bounded 240-character excerpt, sender name, message ID, sender ID and created_at as `reply_to` when visible. `reply_unavailable: true` and null `reply_to` indicate a reference hidden by the recipient's membership boundary. History, pending recovery, WebSocket send/ack and live message events support this contract. A quoted excerpt cannot expose pre-join history to a new group member.
+
+
+## Attachments (revision 0003)
+POST /api/conversations/{id}/attachments accepts raw application/octet-stream, with X-Attachment-Metadata containing URI-encoded JSON (filename, caption, client_message_id, optional reply_to_id). Validates membership, same origin, size and approved file signatures; max 5 MiB/file and 100 MiB total. The message and blob commit atomically; retry preserves ID, body, quote and digest. History/pending/WebSocket contain metadata only. GET /api/conversations/{id}/attachments/{message_id} checks current membership and join boundary; ?inline=true previews recognized raster images only. Other formats forced to download. No malware scanner; sample data only.

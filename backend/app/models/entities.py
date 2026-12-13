@@ -1,6 +1,15 @@
 """Original relational schema for application accounts and messaging."""
 
-from sqlalchemy import CheckConstraint, ForeignKey, Index, Integer, String, Text, UniqueConstraint
+from sqlalchemy import (
+    CheckConstraint,
+    ForeignKey,
+    Index,
+    Integer,
+    LargeBinary,
+    String,
+    Text,
+    UniqueConstraint,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base, utc_now_ms
@@ -195,3 +204,15 @@ class MessageReaction(Base):
 
     message: Mapped[Message] = relationship(back_populates="reactions", lazy="raise")
     user: Mapped[User] = relationship(lazy="raise")
+
+
+class MessageAttachment(Base):
+    __tablename__ = "message_attachments"
+    message_id: Mapped[int] = mapped_column(
+        ForeignKey("messages.id", ondelete="CASCADE"), primary_key=True
+    )
+    filename: Mapped[str] = mapped_column(String(180))
+    content_type: Mapped[str] = mapped_column(String(80))
+    size: Mapped[int] = mapped_column(Integer)
+    digest: Mapped[str] = mapped_column(String(64))
+    content: Mapped[bytes] = mapped_column(LargeBinary, deferred=True)

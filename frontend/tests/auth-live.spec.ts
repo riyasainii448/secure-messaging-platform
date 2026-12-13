@@ -101,6 +101,34 @@ test.describe("actual FastAPI authentication journeys", () => {
       await expect(senderList.getByRole("button",{name:new RegExp(second)})).toBeVisible({timeout:500});
       await expect(senderList.getByRole("button",{name:new RegExp(second)})).toContainText(reply);
       await page.screenshot({path:info.outputPath("new-user-chat.png")});
+      await page.getByLabel("Choose attachment",{exact:true}).setInputFiles({name:"notes.txt",mimeType:"text/plain",buffer:Buffer.from("Real attachment fixture")});
+      await expect(page.getByLabel("Attachment preview")).toContainText("notes.txt");
+      await page.getByRole("button",{name:"Send message"}).click();
+      const downloadLink=recipient.getByRole("link",{name:"Download notes.txt",exact:true});
+      await expect(downloadLink).toBeVisible();
+      const download=await recipient.request.get((await downloadLink.getAttribute("href"))!);
+      expect(await download.text()).toBe("Real attachment fixture");
+      // Synthetic camera stream only: no actual device camera access.
+      await page.evaluate(()=>{
+        Object.defineProperty(navigator.mediaDevices,"getUserMedia",{configurable:true,value:async()=>{
+          const canvas=document.createElement("canvas");canvas.width=320;canvas.height=240;
+          const ctx=canvas.getContext("2d")!;ctx.fillStyle="#4270aa";ctx.fillRect(0,0,320,240);
+          const stream=canvas.captureStream(10);
+          const timer=setInterval(()=>{if(stream.getVideoTracks()[0].readyState==="ended"){clearInterval(timer);return}ctx.fillRect(0,0,320,240)},100);
+          stream.getVideoTracks()[0].addEventListener("ended",()=>clearInterval(timer));
+          return stream;
+        }});
+      });
+      await page.getByRole("button",{name:"Open camera"}).click();
+      const camera=page.getByRole("dialog",{name:"Take a photo"});
+      await camera.getByRole("button",{name:"Capture photo"}).click();
+      await expect(camera).toHaveCount(0);
+      await expect(page.getByLabel("Attachment preview").getByRole("img",{name:"Selected photo preview"})).toBeVisible();
+      await page.getByRole("button",{name:"Send message"}).click();
+      const photo=recipient.getByRole("img",{name:/photo-.*\.jpg/});
+      await expect(photo).toBeVisible();
+      await expect.poll(()=>photo.evaluate((el:HTMLImageElement)=>el.naturalWidth)).toBeGreaterThan(0);
+      await recipient.screenshot({path:info.outputPath("received-photo.png")});
       await recipient.getByRole("button",{name:"Sign out"}).click();
       await recipient.getByRole("radio",{name:"Phone number"}).check();
       await recipient.getByRole("textbox",{name:"Phone number",exact:true}).fill(secondPhone);
@@ -108,6 +136,7 @@ test.describe("actual FastAPI authentication journeys", () => {
       await recipient.getByRole("button",{name:"Sign in",exact:true}).click();
       await recipient.getByRole("list",{name:"Conversations"}).getByRole("button",{name:new RegExp(first)}).click();
       await expect(recipient.getByRole("region",{name:"Message history"}).getByText(reply,{exact:true})).toBeVisible();
+      await expect(recipient.getByRole("link",{name:"Download notes.txt",exact:true})).toBeVisible();
     }finally{await context.close()}
   });
 });

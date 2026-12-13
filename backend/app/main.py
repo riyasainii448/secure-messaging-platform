@@ -17,7 +17,7 @@ from app.api.realtime import router as realtime_router
 from app.core.config import get_settings
 from app.db.session import get_db_session
 
-SCHEMA_REVISION = "0002"
+SCHEMA_REVISION = "0003"
 
 app = FastAPI(title="Secure Messaging Platform", version="0.1.0")
 app.add_middleware(
@@ -25,7 +25,7 @@ app.add_middleware(
     allow_origins=get_settings().allowed_origins,
     allow_credentials=True,
     allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
-    allow_headers=["Content-Type", "X-CSRF-Token"],
+    allow_headers=["Content-Type", "X-CSRF-Token", "X-Attachment-Metadata"],
 )
 
 app.include_router(auth_router)

@@ -17,6 +17,7 @@ from app.schemas.messaging import MessageCreate, MessageView
 from app.services.auth_service import SESSION_COOKIE, authenticate
 from app.services.directory_service import DirectoryError
 from app.services.messaging_service import (
+    attachment_views,
     quoted_messages,
     reaction_lists,
     require_member,
@@ -75,9 +76,15 @@ async def pending(current: CurrentUser, db: DBSession, after_id: Annotated[int, 
     ).all()
     reactions = await reaction_lists(db, [message.id for message, _, _ in rows])
     quotes = await quoted_messages(db, [message for message, _, _ in rows])
+    attachments = await attachment_views(db, [message.id for message, _, _ in rows])
     return [
         view(
-            message, name, reactions=reactions.get(message.id, []), quotes=quotes, joined_at=joined
+            message,
+            name,
+            reactions=reactions.get(message.id, []),
+            quotes=quotes,
+            joined_at=joined,
+            attachments=attachments,
         )
         for message, name, joined in rows
     ]

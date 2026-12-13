@@ -33,6 +33,7 @@ TABLES = {
     "messages",
     "message_receipts",
     "message_reactions",
+    "message_attachments",
 }
 BACKEND = Path(__file__).resolve().parents[1]
 
@@ -134,7 +135,7 @@ def test_migration_tables_and_revision(database):
             )
         }
         assert actual == TABLES | {"alembic_version"}
-        assert connection.execute("SELECT version_num FROM alembic_version").fetchone() == ("0002",)
+        assert connection.execute("SELECT version_num FROM alembic_version").fetchone() == ("0003",)
         assert connection.execute("PRAGMA foreign_key_check").fetchall() == []
     assert set(Base.metadata.tables) == TABLES
     command.check(migration_config(database))
@@ -151,7 +152,7 @@ def test_downgrade_and_reupgrade(database):
         assert not existing.intersection(TABLES)
     command.upgrade(config, "head")
     with sqlite3.connect(database) as connection:
-        assert connection.execute("SELECT version_num FROM alembic_version").fetchone() == ("0002",)
+        assert connection.execute("SELECT version_num FROM alembic_version").fetchone() == ("0003",)
         assert connection.execute("PRAGMA foreign_key_check").fetchall() == []
 
 

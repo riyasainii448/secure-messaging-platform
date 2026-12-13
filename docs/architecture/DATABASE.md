@@ -1,8 +1,8 @@
-# Database design — implemented (revision 0002)
+# Database design — implemented (revision 0003)
 
 ## Engine and migrations
 SQLite via SQLAlchemy 2.0 asynchronous ORM and aiosqlite. Alembic revision 0001 creates all
-eight business tables. Revision 0002 adds a nullable self-referencing message quote column without rebuilding existing rows. Each SQLAlchemy connection sets foreign_keys=ON, a 5000 ms busy timeout,
+eight initial business tables. Revision 0002 adds a nullable self-referencing message quote column without rebuilding existing rows. Revision 0003 adds a separate bounded attachment BLOB table. Each SQLAlchemy connection sets foreign_keys=ON, a 5000 ms busy timeout,
 and WAL mode for file databases. Relative database paths resolve from the backend directory.
 Services own commit/rollback; request-scoped sessions close automatically. Importing modules
 does not create the database. UTC timestamps are integer Unix epoch milliseconds.
@@ -19,6 +19,7 @@ does not create the database. UTC timestamps are integer Unix epoch milliseconds
 | messages | id INTEGER; conversation_id INTEGER; sender_id INTEGER; client_message_id TEXT; body TEXT; reply_to_id INTEGER?; created_at INTEGER | PK id (AUTOINCREMENT); unique sender_id, client_message_id |
 | message_receipts | message_id INTEGER; recipient_id INTEGER; delivered_at INTEGER?; read_at INTEGER? | composite PK message_id, recipient_id |
 | message_reactions | message_id INTEGER; user_id INTEGER; emoji TEXT; created_at INTEGER | composite PK message_id, user_id |
+| message_attachments | message_id INTEGER; filename TEXT; content_type TEXT; size INTEGER; digest TEXT; content BLOB | PK message_id |
 
 The migration declares VARCHAR lengths for readability; SQLite does not enforce those lengths.
 Service validation will enforce input limits and normalize identifiers.
@@ -36,6 +37,7 @@ Service validation will enforce input limits and normalize identifiers.
 - message_receipts.recipient_id -> users.id: RESTRICT
 - message_reactions.message_id -> messages.id: CASCADE
 - message_reactions.user_id -> users.id: RESTRICT
+- message_attachments.message_id -> messages.id: CASCADE
 
 No user deletion or conversation deletion API is planned for the mandatory MVP. These constraints
 make explicit future deletion operations safe and avoid silently losing historical data.

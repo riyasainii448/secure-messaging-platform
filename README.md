@@ -103,3 +103,7 @@ See [interview walkthrough](docs/INTERVIEW_GUIDE.md), [final requirement matrix]
 
 ### Updating an existing checkout for quoted replies
 Stop only your own backend server, then from `backend/` activate the virtual environment and run `python -m alembic upgrade head`. Revision 0002 adds a nullable quote reference; existing messages, users and receipts are retained. Restart the backend and frontend. Do not delete or reseed your existing database. Use the reply icon beside any visible message, compose your answer, and send or cancel the quote.
+
+
+### File and camera attachments
+Run `python -m alembic upgrade head` before restarting the backend (migration 0003). Use the paperclip for JPEG/PNG/WebP/GIF, PDF, TXT/CSV or DOCX/XLSX/PPTX, up to 5 MiB each. Use the camera icon to capture a photo with permission on HTTPS/localhost, or choose a photo via the device picker. Preview or remove before Send. Images render in the conversation; documents download through authenticated membership-checked routes. 100 MiB aggregate storage limit. No malware scanning; sample data only.

@@ -9,11 +9,19 @@ from app.models import (
     Conversation,
     ConversationMember,
     Message,
+    MessageAttachment,
     MessageReaction,
     MessageReceipt,
     User,
 )
-from app.schemas.messaging import MessageCreate, MessagePage, MessageView, ReactionView, ReplyView
+from app.schemas.messaging import (
+    AttachmentView,
+    MessageCreate,
+    MessagePage,
+    MessageView,
+    ReactionView,
+    ReplyView,
+)
 from app.services.directory_service import DirectoryError
 
 
@@ -77,8 +85,33 @@ async def quoted_messages(db, messages):
     return {message.id: (message, name) for message, name in rows}
 
 
+async def attachment_views(db, ids):
+    if not ids:
+        return {}
+    rows = (
+        await db.execute(
+            select(
+                MessageAttachment.message_id,
+                MessageAttachment.filename,
+                MessageAttachment.content_type,
+                MessageAttachment.size,
+            ).where(MessageAttachment.message_id.in_(ids))
+        )
+    ).all()
+    return {
+        mid: AttachmentView(filename=name, content_type=kind, size=size)
+        for mid, name, kind, size in rows
+    }
+
+
 def view(
-    message: Message, sender_name: str, status="sent", reactions=None, quotes=None, joined_at=0
+    message: Message,
+    sender_name: str,
+    status="sent",
+    reactions=None,
+    quotes=None,
+    joined_at=0,
+    attachments=None,
 ) -> MessageView:
     quote = (quotes or {}).get(message.reply_to_id)
     reply = None
@@ -104,6 +137,7 @@ def view(
         reactions=reactions or [],
         reply_to=reply,
         reply_unavailable=message.reply_to_id is not None and reply is None,
+        attachment=(attachments or {}).get(message.id),
     )
 
 
@@ -130,6 +164,7 @@ async def history(
     statuses = await message_statuses(db, [row.id for row, _ in rows[:limit]])
     reactions = await reaction_lists(db, [row.id for row, _ in rows[:limit]])
     quotes = await quoted_messages(db, [row for row, _ in rows[:limit]])
+    attachments = await attachment_views(db, [row.id for row, _ in rows[:limit]])
     messages = [
         view(
             row,
@@ -138,6 +173,7 @@ async def history(
             reactions.get(row.id, []),
             quotes,
             member.joined_at,
+            attachments,
         )
         for row, name in reversed(rows[:limit])
     ]
@@ -149,7 +185,12 @@ async def history(
 
 
 async def send_message(
-    db: AsyncSession, owner_id: int, conversation_id: int, data: MessageCreate, maximum: int
+    db: AsyncSession,
+    owner_id: int,
+    conversation_id: int,
+    data: MessageCreate,
+    maximum: int,
+    attachment=None,
 ):
     member = await require_member(db, owner_id, conversation_id)
     if len(data.body) > maximum:
@@ -211,6 +252,23 @@ async def send_message(
     ):
         await db.rollback()
         raise DirectoryError(409, "Message identifier already used for a different message")
+    existing_attachment = await db.get(MessageAttachment, message.id)
+    if created and attachment is not None:
+        total = await db.scalar(select(func.coalesce(func.sum(MessageAttachment.size), 0)))
+        if total + attachment["size"] > 100 * 1024 * 1024:
+            await db.rollback()
+            raise DirectoryError(507, "Attachment storage limit reached")
+        db.add(MessageAttachment(message_id=message.id, **attachment))
+    elif (existing_attachment is None) != (attachment is None) or (
+        existing_attachment is not None
+        and attachment is not None
+        and (
+            existing_attachment.digest != attachment["digest"]
+            or existing_attachment.filename != attachment["filename"]
+        )
+    ):
+        await db.rollback()
+        raise DirectoryError(409, "Message identifier already used for a different attachment")
     if created:
         recipients = (
             await db.scalars(
@@ -233,6 +291,7 @@ async def send_message(
     statuses = await message_statuses(db, [message.id])
     reactions = await reaction_lists(db, [message.id])
     quotes = await quoted_messages(db, [message])
+    attachments = await attachment_views(db, [message.id])
     response = view(
         message,
         name,
@@ -240,6 +299,7 @@ async def send_message(
         reactions.get(message.id, []),
         quotes,
         member.joined_at,
+        attachments,
     )
     await db.commit()
     return response, created

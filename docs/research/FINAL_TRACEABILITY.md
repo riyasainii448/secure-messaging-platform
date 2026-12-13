@@ -18,7 +18,8 @@ Based on all four pages of the Scaler SDE full-stack assignment and the supplied
 | Emoji reactions and dark mode | P1 user preference, optional assignment bonus | reaction picker/chips, system/light/dark | reaction rows and live notifications; local theme | two-user/appearance browser |
 | Responsive desktop/tablet/mobile | P1 user preference, optional assignment bonus | original responsive layout; 320px minimum | same APIs | browser widths |
 | Reply-to / quoted messages | P2 bonus | implemented | persistent reference, authorization and redaction | live and API tests |
-| Attachments, disappearing messages, wider shortcuts | P2 | deferred | deferred | not claimed |
+| Attachments and camera capture | P2 bonus | implemented | persistent protected binary storage | validation pending CI |
+| Disappearing messages, wider shortcuts | P2 | deferred | deferred | not claimed |
 | SQLite schema with relationships and sample data | P0 | fictional demo accounts | eight tables and migration | migration, integrity, seed/restart tests |
 | Public source repository | P0 | frontend directory | backend directory | verified repository public and commit |
 | README, API, database, architecture | P0 | documented | documented | review and diagrams |
@@ -29,4 +30,4 @@ Based on all four pages of the Scaler SDE full-stack assignment and the supplied
 
 ## Onboarding and UI refinement
 The assignment brief was reread in full. The phone-first onboarding flow now exposes the form before the session request completes, and name/avatar selection persists in the users table. The new live browser journey registers two previously nonexistent phone-number accounts in independent contexts, discovers a user by exact international number, adds the contact, creates a direct conversation, exchanges messages live and restores history after logout/login. The six-digit code is fixed as explicitly allowed by the brief; it is not secure phone ownership verification.
-All required feature categories are implemented. Calls/stories/linked devices and true E2EE are permitted placeholders; reactions and responsive layout/dark appearance are implemented bonuses. Quoted replies are implemented. Attachments, disappearing messages and broader shortcuts remain optional deferred features. The hosted URL is required for submission and awaits deployment approval.
+All required feature categories are implemented. Calls/stories/linked devices and true E2EE are permitted placeholders; reactions and responsive layout/dark appearance are implemented bonuses. Quoted replies are implemented. Attachments and camera capture are implemented; disappearing messages and broader shortcuts remain optional deferred features. The hosted URL is required for submission and awaits deployment approval.
