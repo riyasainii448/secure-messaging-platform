@@ -2,7 +2,7 @@
 
 An original, functional messaging platform for the Scaler SDE Full-Stack assignment.
 
-**Status:** File attachments and camera capture: [hosted CI #7](https://github.com/riyasainii448/secure-messaging-platform/actions/runs/49083808414) passed 179 backend and 49 browser tests, including actual file delivery/download and synthetic camera capture, Docker startup, WebSockets and restart persistence. Pingnal branding refinement has its own CI run. Public deployment remains pending.
+**Status:** File attachments and camera capture: [hosted CI #7](https://github.com/riyasainii448/secure-messaging-platform/actions/runs/49083808414) passed 179 backend and 49 browser tests, including actual file delivery/download and synthetic camera capture, Docker startup, WebSockets and restart persistence. Pingnal branding refinement has its own CI run. Live app: [Pingnal](https://pingnal-riya.vercel.app/). Authentication navigation regression [CI](https://github.com/riyasainii448/secure-messaging-platform/actions/runs/49112182380) passed.
 
 ## Requirements
 - Node.js 20.9+ (22 available in the execution environment)
@@ -76,6 +76,8 @@ Next.js + TypeScript client; FastAPI REST/WebSocket backend; SQLAlchemy + SQLite
 See [HLD](docs/architecture/HLD.md), [LLD](docs/architecture/LLD.md),
 [database](docs/architecture/DATABASE.md), [API](docs/API.md), and [roadmap](ROADMAP.md).
 
+**Database overview:** users and sessions, directional contacts, conversations and memberships, messages and per-recipient receipts, reactions and attachments. SQLite persists data across restarts. Alembic manages schema revisions. REST handles authentication, contacts, conversation/group management and message history; authenticated WebSockets distribute live messages, receipts, typing, presence and reactions. The API reference documents endpoints and access controls.
+
 ## Demo accounts
 All four fictional accounts use the configured demo OTP (default `123456`).
 
@@ -95,10 +97,10 @@ Authentication and encryption are simulated by design. The shared configured dem
 is not genuine identity verification and must never be used to secure real accounts. Do not enter real
 private information. Session secrets are random and stored only as hashes. Non-development/test
 deployments require HTTPS for Secure cookies; the deployment remains a demonstration.
-There is no deployed demo yet. No Signal branding or proprietary assets are included.
+The deployed assignment application is available at https://pingnal-riya.vercel.app/. No Signal branding or proprietary assets are included.
 
 ## Release and deployment
-See [interview walkthrough](docs/INTERVIEW_GUIDE.md), [final requirement matrix](docs/research/FINAL_TRACEABILITY.md), [deployment guide](docs/DEPLOYMENT.md), [testing](TESTING.md), [HLD/LLD](docs/architecture/LLD.md) and [editable diagrams](docs/architecture/DIAGRAM_GUIDE.md). The CI workflow installs locked frontend dependencies and constrained Python dependencies, runs lint/build/backend/Chromium tests and checks a disposable Compose stack with persistent SQLite. A public hosted URL is a separate release gate; do not use this demonstration for real private messages.
+See [interview walkthrough](docs/INTERVIEW_GUIDE.md), [final requirement matrix](docs/research/FINAL_TRACEABILITY.md), [deployment guide](docs/DEPLOYMENT.md), [testing](TESTING.md), [HLD/LLD](docs/architecture/LLD.md) and [editable diagrams](docs/architecture/DIAGRAM_GUIDE.md). The CI workflow installs locked frontend dependencies and constrained Python dependencies, runs lint/build/backend/Chromium tests and checks a disposable Compose stack with persistent SQLite. The public hosted frontend is deployed on Vercel and the API on Railway; do not use this demonstration for real private messages.
 
 
 ### Updating an existing checkout for quoted replies
