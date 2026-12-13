@@ -71,6 +71,9 @@ test.describe("real-time messaging with isolated database",()=>{
       await bob.close();
       await expect(page.getByText("Offline",{exact:true})).toBeVisible();
       await expect(page.getByText(/Last seen /)).toBeVisible();
+      await page.getByRole("navigation",{name:"Workspace"}).getByRole("button",{name:"Contacts"}).click();
+      const bobContact=page.getByRole("list",{name:"Your contacts"}).getByRole("listitem").filter({hasText:"Bob Example"});
+      await expect(bobContact.getByText(/Last seen /)).toBeVisible();
     }finally{await context.close()}
   });
   test("reconnect retrieves message missed while disconnected",async({page,browser})=>{
