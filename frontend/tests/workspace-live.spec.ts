@@ -48,7 +48,7 @@ test.describe("actual workspace with isolated SQLite", () => {
   test("add contact, create and retain direct chat after removal", async ({page}) => {
     await login(page,"bob");
     await page.getByRole("button",{name:"New chat"}).click();
-    await expect(page.getByRole("heading",{name:"Contacts"})).toBeVisible();
+    await expect(page.getByRole("heading",{name:"Contacts",exact:true})).toBeVisible();
     await page.getByRole("textbox",{name:"Search contacts and users"}).fill("Dana");
     await expect(page.getByRole("button",{name:"Add Dana Example"})).toBeVisible();
     await page.getByRole("button",{name:"Add Dana Example"}).click();
