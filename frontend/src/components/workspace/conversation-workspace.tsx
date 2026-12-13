@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ChevronRight, LogOut, MessageCircle, MessageSquarePlus, Search, Settings, UsersRound, UserPlus, Users, X, Info, MoreHorizontal, MessageCirclePlus, NotebookPen, Ellipsis, Archive, Phone, Sparkles, Share2 } from "lucide-react";
+import { ArrowLeft, ChevronRight, MessageCircle, MessageSquarePlus, Search, Settings, UsersRound, UserPlus, Users, X, Info, MoreHorizontal, MessageCirclePlus, NotebookPen, Ellipsis, Archive, Phone, Sparkles, Share2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Avatar } from "@/components/auth/fields";
 import { SettingsDialog } from "./settings-dialog";
@@ -175,9 +175,6 @@ export function ConversationWorkspace({ profile: initialProfile }: { profile: Pr
       setRevision((value) => value + 1);
     });
   }
-  function logout() {
-    void act(async () => { await authApi.logout(); router.replace("/login"); });
-  }
 
   const visibleConversations=unreadOnly?conversations.filter(c=>c.unread_count>0):conversations;
   const contactIds = new Set(contacts.map((contact) => contact.user.id));
@@ -228,7 +225,7 @@ export function ConversationWorkspace({ profile: initialProfile }: { profile: Pr
         </div>
         {notice && <p role="status" className="workspace-feedback">{notice}</p>}
         {actionError && !selected && <p role="alert" className="workspace-feedback error-notice">{actionError}</p>}
-        <footer className="workspace-profile"><button type="button" className="profile-avatar-button" aria-label="Edit your profile" onClick={()=>setGroupDialog("settings")}><Avatar name={profile.display_name} path={profile.avatar_url} size={38} /></button><div className="conversation-copy"><strong>{profile.display_name}</strong><small>{profile.username ? `@${profile.username}` : "Phone account"}</small></div><button type="button" className="workspace-icon" disabled={busy} aria-label="Sign out" title="Sign out" onClick={logout}><LogOut size={20} aria-hidden="true" /></button></footer>
+        <footer className="workspace-profile"><button type="button" className="profile-avatar-button" aria-label="Edit your profile" onClick={()=>setGroupDialog("settings")}><Avatar name={profile.display_name} path={profile.avatar_url} size={38} /></button><div className="conversation-copy"><strong>{profile.display_name}</strong><small>{profile.username ? `@${profile.username}` : "Phone account"}</small></div></footer>
       </aside>
       <section className="conversation-pane" aria-label="Selected conversation">
         {selected ? <>
