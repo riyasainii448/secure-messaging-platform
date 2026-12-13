@@ -3,6 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, CheckCheck, ChevronRight, Github, Heart, MessageCircle, Send, ShieldCheck, Smile, Users, Video, Sparkles, LockKeyhole, Radio, Smartphone } from "lucide-react";
 import { PublicHeader, PlantBanner, PublicFooter } from "@/components/public/public-shell";
+import { SessionGate } from "@/components/auth/session-gate";
 import styles from "./landing.module.css";
 
 export const metadata: Metadata = {
@@ -40,7 +41,7 @@ const features = [
 ] as const;
 
 export default function Home() {
-  return <div className={styles.page}>
+  return <SessionGate><div className={styles.page}>
     <a className={styles.skip} href="#content">Skip to content</a>
     <PublicHeader/>
     <PlantBanner/>
@@ -54,5 +55,5 @@ export default function Home() {
       <section className={styles.finalSection} id="project"><div className={styles.finalInner}><div><span className={styles.kicker}>OPEN THE WEB APP</span><h2>Start a conversation today.</h2><p>Connect with people right in your browser. The source code and engineering notes are available on GitHub.</p></div><div className={styles.finalActions}><Link href="/register" className={styles.primary}>Sign up <ArrowRight size={20}/></Link><Link href="/login" className={styles.secondary}>Log in <ChevronRight size={18}/></Link><a href="https://github.com/riyasainii448/secure-messaging-platform" className={styles.repoLink}><Github size={20}/> View source</a></div></div></section>
     </main>
     <PublicFooter/>
-  </div>;
+  </div></SessionGate>;
 }

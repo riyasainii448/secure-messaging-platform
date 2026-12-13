@@ -8,7 +8,8 @@ test.describe("actual FastAPI authentication journeys", () => {
   const otp = process.env.TEST_DEMO_OTP ?? "123456";
   for (const account of ["alice", "bob", "charlie", "dana"]) {
     test(`real seeded login and logout: ${account}`, async ({ page }) => {
-      await page.goto("/login");
+      await page.goto("/chats");
+      await expect(page).toHaveURL(/\/login$/);
       await page.getByRole("textbox", { name: "Username", exact: true }).fill(`demo_${account}`);
       await page.getByRole("textbox", { name: "Verification code" }).fill(otp);
       await page.getByRole("button", { name: "Sign in", exact: true }).click();
@@ -17,6 +18,9 @@ test.describe("actual FastAPI authentication journeys", () => {
       await page.reload();
       await expect(page.getByRole("heading", { name: "Chats" })).toBeVisible();
       if(account==="alice"){
+        await page.goto("/");
+        await expect(page).toHaveURL(/\/chats$/);
+        await expect(page.getByText("@demo_alice")).toBeVisible();
         await page.goto("/login");
         await expect(page).toHaveURL(/\/chats$/);
         await expect(page.getByText("@demo_alice")).toBeVisible();
