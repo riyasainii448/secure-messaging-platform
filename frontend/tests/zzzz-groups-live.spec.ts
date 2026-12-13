@@ -43,6 +43,7 @@ test.describe("actual group lifecycle",()=>{
       await details(bob).getByRole("button",{name:"Close group dialog"}).click();
       await send(page,"Before Charlie joined the group");
       await expect(history(bob).getByText("Before Charlie joined the group",{exact:true})).toBeVisible();
+      await expect(history(bob).locator(".thread-row").filter({hasText:"Before Charlie joined the group"}).getByText("Alice Example",{exact:true})).toBeVisible();
       await page.getByRole("button",{name:"Group details"}).click();
       await details(page).getByRole("textbox",{name:"Group name"}).fill("Launch crew");
       await details(page).getByRole("button",{name:"Save name"}).click();

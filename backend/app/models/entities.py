@@ -141,6 +141,7 @@ class Message(Base):
     sender_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="RESTRICT"))
     client_message_id: Mapped[str] = mapped_column(String(64))
     body: Mapped[str] = mapped_column(Text)
+    reply_to_id: Mapped[int | None] = mapped_column(ForeignKey("messages.id"))
     created_at: Mapped[int] = mapped_column(Integer, default=utc_now_ms)
 
     conversation: Mapped[Conversation] = relationship(back_populates="messages", lazy="raise")

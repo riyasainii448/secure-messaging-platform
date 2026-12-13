@@ -13,7 +13,7 @@ from app.models import (
     MessageReceipt,
     User,
 )
-from app.schemas.messaging import MessageCreate, MessagePage, MessageView, ReactionView
+from app.schemas.messaging import MessageCreate, MessagePage, MessageView, ReactionView, ReplyView
 from app.services.directory_service import DirectoryError
 
 
@@ -63,7 +63,35 @@ async def reaction_lists(db, ids):
     return result
 
 
-def view(message: Message, sender_name: str, status="sent", reactions=None) -> MessageView:
+async def quoted_messages(db, messages):
+    ids = {message.reply_to_id for message in messages if message.reply_to_id is not None}
+    if not ids:
+        return {}
+    rows = (
+        await db.execute(
+            select(Message, User.display_name)
+            .join(User, Message.sender_id == User.id)
+            .where(Message.id.in_(ids))
+        )
+    ).all()
+    return {message.id: (message, name) for message, name in rows}
+
+
+def view(
+    message: Message, sender_name: str, status="sent", reactions=None, quotes=None, joined_at=0
+) -> MessageView:
+    quote = (quotes or {}).get(message.reply_to_id)
+    reply = None
+    if quote:
+        target, target_name = quote
+        if target.conversation_id == message.conversation_id and target.created_at >= joined_at:
+            reply = ReplyView(
+                id=target.id,
+                sender_id=target.sender_id,
+                sender_name=target_name,
+                body=target.body[:240],
+                created_at=target.created_at,
+            )
     return MessageView(
         id=message.id,
         conversation_id=message.conversation_id,
@@ -74,6 +102,8 @@ def view(message: Message, sender_name: str, status="sent", reactions=None) -> M
         created_at=message.created_at,
         status=status,
         reactions=reactions or [],
+        reply_to=reply,
+        reply_unavailable=message.reply_to_id is not None and reply is None,
     )
 
 
@@ -99,8 +129,16 @@ async def history(
     more = len(rows) > limit
     statuses = await message_statuses(db, [row.id for row, _ in rows[:limit]])
     reactions = await reaction_lists(db, [row.id for row, _ in rows[:limit]])
+    quotes = await quoted_messages(db, [row for row, _ in rows[:limit]])
     messages = [
-        view(row, name, statuses.get(row.id, "sent"), reactions.get(row.id, []))
+        view(
+            row,
+            name,
+            statuses.get(row.id, "sent"),
+            reactions.get(row.id, []),
+            quotes,
+            member.joined_at,
+        )
         for row, name in reversed(rows[:limit])
     ]
     return MessagePage(
@@ -118,6 +156,16 @@ async def send_message(
         raise DirectoryError(422, "Message exceeds the configured length limit")
     original_joined_at = member.joined_at
     now = utc_now_ms()
+    if data.reply_to_id is not None:
+        target = await db.scalar(
+            select(Message).where(
+                Message.id == data.reply_to_id,
+                Message.conversation_id == conversation_id,
+                Message.created_at >= original_joined_at,
+            )
+        )
+        if target is None:
+            raise DirectoryError(404, "Quoted message not found")
     result = await db.execute(
         insert(Message)
         .values(
@@ -125,6 +173,7 @@ async def send_message(
             sender_id=owner_id,
             client_message_id=data.client_message_id,
             body=data.body,
+            reply_to_id=data.reply_to_id,
             created_at=now,
         )
         .on_conflict_do_nothing(index_elements=["sender_id", "client_message_id"])
@@ -157,6 +206,7 @@ async def send_message(
     if (
         message.conversation_id != conversation_id
         or message.body != data.body
+        or message.reply_to_id != data.reply_to_id
         or message.created_at < member.joined_at
     ):
         await db.rollback()
@@ -182,6 +232,14 @@ async def send_message(
         )
     statuses = await message_statuses(db, [message.id])
     reactions = await reaction_lists(db, [message.id])
-    response = view(message, name, statuses.get(message.id, "sent"), reactions.get(message.id, []))
+    quotes = await quoted_messages(db, [message])
+    response = view(
+        message,
+        name,
+        statuses.get(message.id, "sent"),
+        reactions.get(message.id, []),
+        quotes,
+        member.joined_at,
+    )
     await db.commit()
     return response, created

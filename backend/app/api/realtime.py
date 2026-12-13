@@ -16,7 +16,13 @@ from app.models import ConversationMember, Message, MessageReceipt, User
 from app.schemas.messaging import MessageCreate, MessageView
 from app.services.auth_service import SESSION_COOKIE, authenticate
 from app.services.directory_service import DirectoryError
-from app.services.messaging_service import reaction_lists, require_member, send_message, view
+from app.services.messaging_service import (
+    quoted_messages,
+    reaction_lists,
+    require_member,
+    send_message,
+    view,
+)
 from app.services.realtime_hub import Connection, hub
 from app.services.realtime_service import (
     announce_presence,
@@ -51,7 +57,7 @@ async def pending(current: CurrentUser, db: DBSession, after_id: Annotated[int, 
     uid = current.user.id
     rows = (
         await db.execute(
-            select(Message, User.display_name)
+            select(Message, User.display_name, ConversationMember.joined_at)
             .join(User, User.id == Message.sender_id)
             .join(MessageReceipt, MessageReceipt.message_id == Message.id)
             .join(ConversationMember, ConversationMember.conversation_id == Message.conversation_id)
@@ -67,8 +73,14 @@ async def pending(current: CurrentUser, db: DBSession, after_id: Annotated[int, 
             .limit(100)
         )
     ).all()
-    reactions = await reaction_lists(db, [message.id for message, _ in rows])
-    return [view(message, name, reactions=reactions.get(message.id, [])) for message, name in rows]
+    reactions = await reaction_lists(db, [message.id for message, _, _ in rows])
+    quotes = await quoted_messages(db, [message for message, _, _ in rows])
+    return [
+        view(
+            message, name, reactions=reactions.get(message.id, []), quotes=quotes, joined_at=joined
+        )
+        for message, name, joined in rows
+    ]
 
 
 class TypingRequest(BaseModel):
@@ -163,6 +175,18 @@ async def socket(ws: WebSocket, settings: AppSettings):
                             or payload.get("created_at", member.joined_at) < member.joined_at
                         ):
                             event = None
+                        elif event["type"] == "message.new":
+                            quote = payload.get("reply_to")
+                            if quote and quote["created_at"] < member.joined_at:
+                                # Never mutate the shared hub event or leak earlier group history.
+                                event = {
+                                    "type": "message.new",
+                                    "payload": {
+                                        **payload,
+                                        "reply_to": None,
+                                        "reply_unavailable": True,
+                                    },
+                                }
                     elif event["type"] == "presence.updated" and payload[
                         "user_id"
                     ] not in await peers(db, uid):
@@ -227,7 +251,11 @@ async def socket(ws: WebSocket, settings: AppSettings):
                             db,
                             uid,
                             data.conversation_id,
-                            MessageCreate(body=data.body, client_message_id=data.client_message_id),
+                            MessageCreate(
+                                body=data.body,
+                                client_message_id=data.client_message_id,
+                                reply_to_id=data.reply_to_id,
+                            ),
                             settings.max_message_length,
                         )
                         if created:

@@ -27,3 +27,7 @@ Revisited public Signal support descriptions of settings, group management and a
 - Composer: one-line by default, grows with multiline content, accessible icon-only send/retry, visible typing state and connection guidance. Mobile remains single pane at 320px, with back navigation and compact controls.
 - New empty-conversation illustration is rendered with original CSS and icons. Contact detail dialog shows actual profile and presence without exposing private phone data. Profile avatar opens existing editable settings. Group create/details have clearer profile summaries, selection and admin controls. No new nonfunctional calling/media buttons.
 - Light default, explicit dark/system choices and all existing backend contracts retained. Existing dialog focus trap, Escape behavior and confirmation actions are retained.
+
+
+## Reply and typing refinement
+Public reference: https://support.signal.org/hc/en-us/articles/6851465208986-Reply-to-a-specific-message and https://support.signal.org/hc/en-us/articles/360020798451-Typing-Indicators. Original accessible reply control next to reaction action; click to select, composer preview with sender/excerpt, cancel X and Escape, quoted card within the sent bubble. If the original is loaded, the quote can scroll to it. Retry retains the selected quote and client ID. The server masks a pre-join quote rather than exposing historical content. Animated three-dot typing bubble with real sender label, no animation under reduced motion. Delivered and read receipt icon weights differ while accessible names remain.

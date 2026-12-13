@@ -46,7 +46,7 @@ async def test_health_ready(api):
     client, _ = api
     response = await client.get("/health")
     assert response.status_code == 200
-    assert response.json() == {"status": "ok", "database": "ready", "schema_revision": "0001"}
+    assert response.json() == {"status": "ok", "database": "ready", "schema_revision": "0002"}
 
 
 async def test_health_schema_mismatch(api):

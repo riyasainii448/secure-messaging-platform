@@ -19,7 +19,7 @@ test.describe("real-time messaging with isolated database",()=>{
     await composer(page).fill(body);await page.getByRole("button",{name:"Send message"}).click();
     await expect(composer(page)).toHaveValue("");
   }
-  test("live delivery followed by read, typing, and presence",async({page,browser})=>{
+  test("live delivery followed by read, typing, and presence",async({page,browser},info)=>{
     await login(page,"alice");await open(page,"Bob Example");
     const context=await browser.newContext();
     try{
@@ -42,10 +42,30 @@ test.describe("real-time messaging with isolated database",()=>{
       await expect(bubble.getByLabel("Read",{exact:true})).toBeVisible();
       await composer(bob).fill("typing now");
       await expect(page.getByText("Bob Example is typing...",{exact:true})).toBeVisible();
+      await expect(page.getByTestId("typing-dots").locator("i")).toHaveCount(3);
+      await page.screenshot({path:info.outputPath("typing-bubble.png")});
       await composer(bob).fill("");
       await expect(page.getByText("Bob Example is typing...",{exact:true})).toHaveCount(0);
-      await send(bob,"Realtime reply without refresh");
-      await expect(history(page).getByText("Realtime reply without refresh",{exact:true})).toBeVisible();
+      await expect(page.getByTestId("typing-dots")).toHaveCount(0);
+      const original=history(bob).locator(".thread-row").filter({hasText:body});
+      await original.getByRole("button",{name:/Reply to message/}).click();
+      const preview=bob.getByLabel("Reply preview");
+      await expect(preview).toContainText(body);
+      await bob.getByRole("button",{name:"Cancel reply"}).click();
+      await expect(preview).toHaveCount(0);
+      await original.getByRole("button",{name:/Reply to message/}).click();
+      await composer(bob).fill("Realtime reply without refresh");
+      await bob.screenshot({path:info.outputPath("quote-composer.png")});
+      await bob.getByRole("button",{name:"Send message"}).click();
+      await expect(preview).toHaveCount(0);
+      const received=history(page).locator(".thread-row").filter({hasText:"Realtime reply without refresh"});
+      await expect(received.getByTestId("message-quote")).toContainText(body);
+      await expect(received.getByText("Realtime reply without refresh",{exact:true})).toBeInViewport();
+      await expect.poll(()=>history(page).evaluate(el=>el.scrollHeight-el.scrollTop-el.clientHeight)).toBeLessThan(80);
+      await expect(received.getByRole("button",{name:"Go to quoted message"})).toBeVisible();
+      await page.screenshot({path:info.outputPath("quote-delivered.png")});
+      await bob.reload();await open(bob,"Alice Example");
+      await expect(history(bob).locator(".thread-row").filter({hasText:"Realtime reply without refresh"}).getByTestId("message-quote")).toContainText(body);
       await bob.close();
       await expect(page.getByText("Offline",{exact:true})).toBeVisible();
       await expect(page.getByText(/Last seen /)).toBeVisible();

@@ -2,7 +2,7 @@
 
 An original, functional messaging platform for the Scaler SDE Full-Stack assignment.
 
-**Status:** Interior UI refinement: 164/164 backend tests and 49/49 Chrome browser tests passed locally, including real registrations and messaging, direct/group details, profile settings and responsive themes. ESLint, TypeScript, production build and Ruff passed. [Previous hosted CI run](https://github.com/riyasainii448/secure-messaging-platform/actions/runs/49038432344) succeeded. Public deployment remains pending.
+**Status:** Pre-deployment quoted replies and workflow acceptance: 172/172 backend and 49/49 Chrome browser tests passed locally. New and returning sign-in, live direct/group messaging, typing dots, receipts, reactions, group admin, quote persistence and membership redaction verified. ESLint, TypeScript, production build and Ruff passed. [Previous hosted CI](https://github.com/riyasainii448/secure-messaging-platform/actions/runs/49039457950) succeeded. Public deployment remains pending.
 
 ## Requirements
 - Node.js 20.9+ (22 available in the execution environment)
@@ -99,3 +99,7 @@ There is no deployed demo yet. No Signal branding or proprietary assets are incl
 
 ## Release and deployment
 See [interview walkthrough](docs/INTERVIEW_GUIDE.md), [final requirement matrix](docs/research/FINAL_TRACEABILITY.md), [deployment guide](docs/DEPLOYMENT.md), [testing](TESTING.md), [HLD/LLD](docs/architecture/LLD.md) and [editable diagrams](docs/architecture/DIAGRAM_GUIDE.md). The CI workflow installs locked frontend dependencies and constrained Python dependencies, runs lint/build/backend/Chromium tests and checks a disposable Compose stack with persistent SQLite. A public hosted URL is a separate release gate; do not use this demonstration for real private messages.
+
+
+### Updating an existing checkout for quoted replies
+Stop only your own backend server, then from `backend/` activate the virtual environment and run `python -m alembic upgrade head`. Revision 0002 adds a nullable quote reference; existing messages, users and receipts are retained. Restart the backend and frontend. Do not delete or reseed your existing database. Use the reply icon beside any visible message, compose your answer, and send or cancel the quote.

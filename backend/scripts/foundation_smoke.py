@@ -105,7 +105,7 @@ def main() -> None:
                 assert health.json() == {
                     "status": "ok",
                     "database": "ready",
-                    "schema_revision": "0001",
+                    "schema_revision": "0002",
                 }
                 page = wait_until_ready(client, "http://127.0.0.1:3000", processes[1])
                 assert "Secure Messaging Platform" in page.text

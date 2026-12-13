@@ -28,7 +28,7 @@ def test_bootstrap_seed_and_restart(tmp_path):
             timeout=30,
         )
         with sqlite3.connect(db_path) as db:
-            assert db.execute("SELECT version_num FROM alembic_version").fetchone() == ("0001",)
+            assert db.execute("SELECT version_num FROM alembic_version").fetchone() == ("0002",)
             assert db.execute("SELECT COUNT(*) FROM users").fetchone() == (4,)
             assert db.execute("SELECT COUNT(*) FROM messages").fetchone() == (15,)
             if i == 0:

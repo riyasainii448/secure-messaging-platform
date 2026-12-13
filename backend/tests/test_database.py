@@ -134,7 +134,7 @@ def test_migration_tables_and_revision(database):
             )
         }
         assert actual == TABLES | {"alembic_version"}
-        assert connection.execute("SELECT version_num FROM alembic_version").fetchone() == ("0001",)
+        assert connection.execute("SELECT version_num FROM alembic_version").fetchone() == ("0002",)
         assert connection.execute("PRAGMA foreign_key_check").fetchall() == []
     assert set(Base.metadata.tables) == TABLES
     command.check(migration_config(database))
@@ -151,7 +151,7 @@ def test_downgrade_and_reupgrade(database):
         assert not existing.intersection(TABLES)
     command.upgrade(config, "head")
     with sqlite3.connect(database) as connection:
-        assert connection.execute("SELECT version_num FROM alembic_version").fetchone() == ("0001",)
+        assert connection.execute("SELECT version_num FROM alembic_version").fetchone() == ("0002",)
         assert connection.execute("PRAGMA foreign_key_check").fetchall() == []
 
 
@@ -367,3 +367,31 @@ async def test_data_persists_after_engine_reopen(seeded, database):
             assert (await session.execute(text("PRAGMA foreign_key_check"))).all() == []
     finally:
         await reopened.dispose()
+
+
+def test_quote_migration_preserves_existing_messages_and_receipts(tmp_path):
+    path = tmp_path / "existing.sqlite3"
+    config = migration_config(path)
+    command.upgrade(config, "0001")
+    with sqlite3.connect(path) as db:
+        db.execute("PRAGMA foreign_keys=ON")
+        db.execute(
+            "INSERT INTO users(id, username, display_name, created_at) VALUES (1,'old_a','A',1),(2,'old_b','B',1)"
+        )
+        db.execute(
+            "INSERT INTO conversations(id,type,direct_key,created_by,created_at,updated_at) VALUES (1,'direct','1:2',1,1,1)"
+        )
+        db.execute(
+            "INSERT INTO messages(id,conversation_id,sender_id,client_message_id,body,created_at) VALUES (1,1,1,'old-message','Keep me',2)"
+        )
+        db.execute(
+            "INSERT INTO message_receipts(message_id,recipient_id,delivered_at,read_at) VALUES (1,2,3,4)"
+        )
+    command.upgrade(config, "head")
+    with sqlite3.connect(path) as db:
+        assert db.execute("SELECT body,reply_to_id FROM messages WHERE id=1").fetchone() == (
+            "Keep me",
+            None,
+        )
+        assert db.execute("SELECT delivered_at,read_at FROM message_receipts").fetchone() == (3, 4)
+        assert db.execute("PRAGMA foreign_key_check").fetchall() == []

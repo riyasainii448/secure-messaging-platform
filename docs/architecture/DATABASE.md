@@ -1,8 +1,8 @@
-# Database design — implemented (revision 0001)
+# Database design — implemented (revision 0002)
 
 ## Engine and migrations
 SQLite via SQLAlchemy 2.0 asynchronous ORM and aiosqlite. Alembic revision 0001 creates all
-eight business tables. Each SQLAlchemy connection sets foreign_keys=ON, a 5000 ms busy timeout,
+eight business tables. Revision 0002 adds a nullable self-referencing message quote column without rebuilding existing rows. Each SQLAlchemy connection sets foreign_keys=ON, a 5000 ms busy timeout,
 and WAL mode for file databases. Relative database paths resolve from the backend directory.
 Services own commit/rollback; request-scoped sessions close automatically. Importing modules
 does not create the database. UTC timestamps are integer Unix epoch milliseconds.
@@ -16,7 +16,7 @@ does not create the database. UTC timestamps are integer Unix epoch milliseconds
 | contacts | owner_id INTEGER; contact_user_id INTEGER; created_at INTEGER | composite PK owner_id, contact_user_id |
 | conversations | id INTEGER; type TEXT; name TEXT?; avatar_url TEXT?; direct_key TEXT?; created_by INTEGER; created_at INTEGER; updated_at INTEGER | PK id; unique direct_key (NULL for groups) |
 | conversation_members | conversation_id INTEGER; user_id INTEGER; role TEXT; joined_at INTEGER; left_at INTEGER? | composite PK conversation_id, user_id |
-| messages | id INTEGER; conversation_id INTEGER; sender_id INTEGER; client_message_id TEXT; body TEXT; created_at INTEGER | PK id (AUTOINCREMENT); unique sender_id, client_message_id |
+| messages | id INTEGER; conversation_id INTEGER; sender_id INTEGER; client_message_id TEXT; body TEXT; reply_to_id INTEGER?; created_at INTEGER | PK id (AUTOINCREMENT); unique sender_id, client_message_id |
 | message_receipts | message_id INTEGER; recipient_id INTEGER; delivered_at INTEGER?; read_at INTEGER? | composite PK message_id, recipient_id |
 | message_reactions | message_id INTEGER; user_id INTEGER; emoji TEXT; created_at INTEGER | composite PK message_id, user_id |
 
@@ -31,6 +31,7 @@ Service validation will enforce input limits and normalize identifiers.
 - conversation_members.user_id -> users.id: RESTRICT
 - messages.conversation_id -> conversations.id: CASCADE
 - messages.sender_id -> users.id: RESTRICT
+- messages.reply_to_id -> messages.id: NO ACTION (nullable; preserve referenced history)
 - message_receipts.message_id -> messages.id: CASCADE
 - message_receipts.recipient_id -> users.id: RESTRICT
 - message_reactions.message_id -> messages.id: CASCADE

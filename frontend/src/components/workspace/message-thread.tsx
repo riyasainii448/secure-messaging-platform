@@ -1,9 +1,9 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
-import { RefreshCw, Send, Check, CheckCheck, AlertCircle, SmilePlus } from "lucide-react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { RefreshCw, Send, Check, CheckCheck, AlertCircle, SmilePlus, Reply as ReplyIcon, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { AuthError } from "@/lib/auth-api";
-import { messageApi, type Message, type MessageStatus, type Reaction } from "@/lib/message-api";
+import { messageApi, type Message, type MessageStatus, type Reaction, type Reply } from "@/lib/message-api";
 import type { LiveConnection } from "@/lib/realtime";
 import type { Conversation } from "@/lib/directory-api";
 
@@ -32,7 +32,8 @@ export function MessageThread({ conversation, ownerId, live, onChanged }: {
   const [olderLoading,setOlderLoading]=useState(false);
   const [error,setError]=useState("");
   const [draft,setDraft]=useState("");
-  const [attempt,setAttempt]=useState<{id:string;body:string}|null>(null);
+  const [attempt,setAttempt]=useState<{id:string;body:string;replyToId:number|null}|null>(null);
+  const [replyTarget,setReplyTarget]=useState<Reply|null>(null);
   const [sending,setSending]=useState(false);
   const [sendError,setSendError]=useState("");
   const [revision,setRevision]=useState(0);
@@ -104,6 +105,12 @@ export function MessageThread({ conversation, ownerId, live, onChanged }: {
   }
   useEffect(()=>{mounted.current=true;return()=>{mounted.current=false}},[]);
   function toBottom(force=false){if(force)stickToBottom.current=true;requestAnimationFrame(()=>{if(scroll.current&&stickToBottom.current)scroll.current.scrollTop=scroll.current.scrollHeight})}
+  useLayoutEffect(()=>{
+    // Scroll after React commits a new bubble; an earlier animation frame can run
+    // before the message exists. Preserve the position when reading older history.
+    const el=scroll.current;
+    if(el&&stickToBottom.current)el.scrollTop=el.scrollHeight;
+  },[messages,attempt,typers,replyTarget]);
   useEffect(()=>{
     const el=scroll.current;if(!el)return;
     const observer=new ResizeObserver(()=>{if(stickToBottom.current)el.scrollTop=el.scrollHeight});
@@ -154,20 +161,29 @@ export function MessageThread({ conversation, ownerId, live, onChanged }: {
   }
   async function send(){
     if(sendLock.current||loading||olderLoading||(!attempt&&!draft.trim()))return;
-    const pending=attempt??{id:crypto.randomUUID(),body:draft};
+    const pending=attempt??{id:crypto.randomUUID(),body:draft,replyToId:replyTarget?.id??null};
     if(pending.body.length>4000)return;
     pendingId.current=pending.id;typing("");sendLock.current=true;setSending(true);setSendError("");setAttempt(pending);
     try{
-      const message=await messageApi.send(conversation.id,pending.body,pending.id);
+      const message=await messageApi.send(conversation.id,pending.body,pending.id,pending.replyToId);
       onChanged(message);
       if(mounted.current){
-        setMessages(current=>merge(current,[{...message,status:strongest(message.status,receiptStatus.current.get(message.id)??"sent")} ]));pendingId.current=null;setDraft("");setAttempt(null);toBottom(true);
+        setMessages(current=>merge(current,[{...message,status:strongest(message.status,receiptStatus.current.get(message.id)??"sent")} ]));pendingId.current=null;setDraft("");setAttempt(null);setReplyTarget(null);toBottom(true);
         requestAnimationFrame(()=>composer.current?.focus());
       }
     }catch(failure){
       if(failure instanceof AuthError&&failure.status===401)router.replace("/login");
       else if(mounted.current)setSendError(failure instanceof Error?failure.message:"Send could not be confirmed.");
     }finally{sendLock.current=false;if(mounted.current)setSending(false)}
+  }
+  function chooseReply(message:Message){
+    if(attempt||sending)return;
+    setReactionMenu(null);
+    setReplyTarget({id:message.id,sender_id:message.sender_id,sender_name:message.sender_name,body:message.body.slice(0,240),created_at:message.created_at});
+    requestAnimationFrame(()=>composer.current?.focus());
+  }
+  function jumpToQuote(id:number){
+    document.getElementById(`message-${id}`)?.scrollIntoView({block:"center",behavior:"auto"});
   }
   return <>
     <div className="thread-tools"><span className="thread-connection"><span className={`connection-dot ${state}`} aria-hidden="true"/> <span className="live-status" role="status">{state==="connected"?"Live":state==="connecting"?"Connecting...":"Reconnecting..."}</span></span><button type="button" className="workspace-small-button thread-refresh" disabled={loading||sending||olderLoading} onClick={()=>{setLoading(true);setRevision(n=>n+1);onChanged()}}><RefreshCw size={16} aria-hidden="true"/><span>Refresh messages</span></button></div>
@@ -182,22 +198,26 @@ export function MessageThread({ conversation, ownerId, live, onChanged }: {
         const reactions=message.reactions??[];
         const counts=new Map<string,Reaction[]>();
         for(const r of reactions)counts.set(r.emoji,[...(counts.get(r.emoji)??[]),r]);
-        return <div key={message.id}>{(index===0||day(messages[index-1].created_at)!==day(message.created_at))&&<p className="thread-date">{day(message.created_at)}</p>}
+        return <div key={message.id} id={`message-${message.id}`}>{(index===0||day(messages[index-1].created_at)!==day(message.created_at))&&<p className="thread-date">{day(message.created_at)}</p>}
           <div className={`thread-row${own?" own":""}`}><div className="thread-bubble">
           {!own&&conversation.type==="group"&&<strong className="thread-sender">{message.sender_name}</strong>}
-          <p>{message.body}</p><div className="thread-meta"><time>{time(message.created_at)}</time>{own&&<span className={message.status==="read"?"receipt-read":""} title={message.status === "read" ? "Read" : message.status === "delivered" ? "Delivered" : "Sent"} aria-label={message.status === "read" ? "Read" : message.status === "delivered" ? "Delivered" : "Sent"}>{message.status==="sent"?<Check size={15} aria-hidden="true"/>:<CheckCheck size={17} aria-hidden="true"/>}</span>}</div>
+          {message.reply_to&&<div className="quoted-message" data-testid="message-quote">
+            {messages.some(item=>item.id===message.reply_to?.id)?<button type="button" className="quote-jump" aria-label="Go to quoted message" onClick={()=>jumpToQuote(message.reply_to!.id)}><strong>{message.reply_to.sender_id===ownerId?"You":message.reply_to.sender_name}</strong><span>{message.reply_to.body}</span></button>:<><strong>{message.reply_to.sender_id===ownerId?"You":message.reply_to.sender_name}</strong><span>{message.reply_to.body}</span></>}
+          </div>}{message.reply_unavailable&&<div className="quoted-message unavailable" data-testid="message-quote">Quoted message unavailable</div>}
+          <p>{message.body}</p><div className="thread-meta"><time>{time(message.created_at)}</time>{own&&<span className={message.status==="read"?"receipt-read":""} title={message.status === "read" ? "Read" : message.status === "delivered" ? "Delivered" : "Sent"} aria-label={message.status === "read" ? "Read" : message.status === "delivered" ? "Delivered" : "Sent"}>{message.status==="sent"?<Check size={15} aria-hidden="true"/>:<CheckCheck size={17} strokeWidth={message.status==="read"?2.8:1.7} aria-hidden="true"/>}</span>}</div>
           {!!counts.size&&<div className="reaction-chips" aria-label="Message reactions">{[...counts].map(([emoji,users])=><button type="button" key={emoji} className="reaction-chip" disabled={reactionBusy} aria-pressed={users.some(r=>r.user_id===ownerId)} aria-label={`${emoji} ${users.length} ${users.length===1?"reaction":"reactions"}`} onClick={()=>void react(message,emoji)}>{emoji} <span>{users.length}</span></button>)}</div>}
           {reactionMenu===message.id&&<div className="reaction-picker" role="group" aria-label="Choose reaction" onKeyDown={e=>{if(e.key==="Escape")setReactionMenu(null)}}>{EMOJI.map(emoji=><button key={emoji} type="button" title={emoji} aria-label={`React ${emoji}`} aria-pressed={reactions.some(r=>r.user_id===ownerId&&r.emoji===emoji)} disabled={reactionBusy} onClick={()=>void react(message,emoji)}>{emoji}</button>)}</div>}
-          </div><button type="button" className="reaction-toggle" title="Add reaction" aria-label={`Add reaction to message ${message.id}`} aria-expanded={reactionMenu===message.id} onClick={()=>setReactionMenu(current=>current===message.id?null:message.id)}><SmilePlus size={19} aria-hidden="true"/></button></div></div>;
+          </div><div className="message-actions"><button type="button" className="reply-toggle" title="Reply" aria-label={`Reply to message ${message.id}`} disabled={!!attempt||sending} onClick={()=>chooseReply(message)}><ReplyIcon size={18} aria-hidden="true"/></button><button type="button" className="reaction-toggle" title="Add reaction" aria-label={`Add reaction to message ${message.id}`} aria-expanded={reactionMenu===message.id} onClick={()=>setReactionMenu(current=>current===message.id?null:message.id)}><SmilePlus size={19} aria-hidden="true"/></button></div></div></div>;
       })}
-      {attempt&&<div className="thread-row own"><div className="thread-bubble pending"><p>{attempt.body}</p><div className="thread-meta">{sending?"Sending...":<><AlertCircle size={14} aria-hidden="true"/>Send not confirmed</>}</div></div></div>}
+      {attempt&&<div className="thread-row own"><div className="thread-bubble pending">{replyTarget&&<div className="quoted-message"><strong>{replyTarget.sender_id===ownerId?"You":replyTarget.sender_name}</strong><span>{replyTarget.body}</span></div>}<p>{attempt.body}</p><div className="thread-meta">{sending?"Sending...":<><AlertCircle size={14} aria-hidden="true"/>Send not confirmed</>}</div></div></div>}
     </div>
-    <div className={`typing-status${Object.values(typers).length?" has-typing":""}`} aria-live="polite">{Object.values(typers).length?`${Object.values(typers).join(", ")} ${Object.values(typers).length===1?"is":"are"} typing...`:""}</div>
+    <div className={`typing-status${Object.values(typers).length?" has-typing":""}`} aria-live="polite">{Object.values(typers).length>0&&<><div className="typing-bubble" data-testid="typing-dots" aria-hidden="true"><i/><i/><i/></div><span>{Object.values(typers).join(", ")} {Object.values(typers).length===1?"is":"are"} typing...</span></>}</div>
     <form className="message-composer" onSubmit={event=>{event.preventDefault();void send()}}>
       {sendError&&<div className="send-error error-notice" role="alert">{sendError} Retry uses the same message identifier.</div>}
+      {replyTarget&&<div className="reply-compose" aria-label="Reply preview"><ReplyIcon size={19} aria-hidden="true"/><div><strong>Replying to {replyTarget.sender_id===ownerId?"yourself":replyTarget.sender_name}</strong><p>{replyTarget.body}</p></div><button type="button" className="workspace-icon" aria-label="Cancel reply" disabled={!!attempt||sending} onClick={()=>{setReplyTarget(null);composer.current?.focus()}}><X size={19}/></button></div>}
       <div className="composer-row"><textarea ref={composer} aria-label="Message" placeholder="Write a message" value={draft}
         maxLength={4000} rows={1} disabled={sending||!!attempt} onChange={e=>{setDraft(e.target.value);typing(e.target.value)}}
-        onKeyDown={event=>{if(event.key==="Enter"&&!event.shiftKey&&!event.nativeEvent.isComposing){event.preventDefault();void send()}}}/>
+        onKeyDown={event=>{if(event.key==="Escape"&&replyTarget&&!attempt){setReplyTarget(null);return}if(event.key==="Enter"&&!event.shiftKey&&!event.nativeEvent.isComposing){event.preventDefault();void send()}}}/>
       <button type="submit" className="composer-send" aria-label={attempt&&!sending?"Retry send":"Send message"} disabled={sending||loading||olderLoading||(!attempt&&!draft.trim())}><Send size={21} aria-hidden="true"/><span>{sending?"Sending":attempt?"Retry":"Send"}</span></button></div>
       <p className="composer-hint">{draft.length>3800?`${draft.length}/4000 characters · `:""}{state==="connected"?"Messages update live.":"Sending still works when the connection is available. Reconnecting for live updates."}</p>
     </form>

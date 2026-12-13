@@ -12,7 +12,7 @@ Server: connection.ready, message.ack/new, receipt.updated, typing.updated, pres
 group.updated, reaction.updated, profile.updated, presence.snapshot, pong, error.
 Persist before acknowledging; route only to authorized recipients.
 
-Implemented foundation: GET /health is public and returns 200 {status: ok, database: ready, schema_revision: 0001} only when the SQLite database is readable and at the expected revision; it returns 503 for unavailable/mismatched schema. CORS uses configured exact allowed origins. Directory and conversation-summary endpoints are implemented in Batch 3A; group management is implemented in Phase 6. Durable messaging REST is implemented in Phase 4; realtime WebSocket, receipts and recovery are implemented in Phase 5.
+Implemented foundation: GET /health is public and returns 200 {status: ok, database: ready, schema_revision: 0002} only when the SQLite database is readable and at the expected revision; it returns 503 for unavailable/mismatched schema. CORS uses configured exact allowed origins. Directory and conversation-summary endpoints are implemented in Batch 3A; group management is implemented in Phase 6. Durable messaging REST is implemented in Phase 4; realtime WebSocket, receipts and recovery are implemented in Phase 5.
 
 ## Authentication contracts (Batch 2A, implemented)
 
@@ -66,7 +66,7 @@ Sort updated_at descending then id descending. Search by group name or direct pe
 ## Durable messaging (Phase 4, implemented)
 
 - `GET /api/conversations/{id}/messages?limit=50&before_id=...`: active members only; 1-100 messages per page, ascending ID order within each page; response `{messages, next_before_id, has_more}`. Pass the cursor to load earlier history. History before the current membership join is excluded.
-- `POST /api/conversations/{id}/messages`: JSON `{client_message_id, body}`. Text 1-4000 characters, not blank, no nulls; ID 8-64 ASCII letters, digits, colon, underscore, hyphen. Requires active membership and trusted Origin.
+- `POST /api/conversations/{id}/messages`: JSON `{client_message_id, body, reply_to_id?}`. Text 1-4000 characters, not blank, no nulls; ID 8-64 ASCII letters, digits, colon, underscore, hyphen. Requires active membership and trusted Origin.
 - Both endpoints expose `id, conversation_id, sender_id, sender_name, client_message_id, body, created_at` (UTC epoch milliseconds). Nonmember 404, unauthenticated 401, invalid input 422, untrusted write Origin 403.
 - New send returns 201; same sender/client ID, conversation and body returns the original 200 response; conflicting reuse returns 409. Message, pending per-recipient receipt rows and conversation activity update commit atomically.
 - Replies are persisted before acknowledgement. Delivery/read transitions, typing and live notification are not yet implemented.
@@ -107,3 +107,7 @@ Group names are trimmed, one line and 1-100 characters. Creator becomes admin. C
 - Theme preference is client-local, stored as system/light/dark, not synced with the account.
 
 Phase 8: WebSocket accepts UTF-8 JSON text only, maximum 16,000 encoded bytes and 120 incoming events per rolling 10 seconds per connection. Binary frames close with 1003, oversize with 1009, excessive events with 1008. Offline presence carries the persisted last_seen_at timestamp.
+
+
+## Quoted replies (revision 0002)
+The optional positive integer `reply_to_id` may be omitted or null for a normal message. It must refer to a message in the same conversation visible to the sender's current membership. Missing, cross-conversation or pre-join targets return 404. A retry must preserve the same body, conversation and quote reference or receive 409. No client-supplied quoted text is trusted. The server derives a bounded 240-character excerpt, sender name, message ID, sender ID and created_at as `reply_to` when visible. `reply_unavailable: true` and null `reply_to` indicate a reference hidden by the recipient's membership boundary. History, pending recovery, WebSocket send/ack and live message events support this contract. A quoted excerpt cannot expose pre-join history to a new group member.

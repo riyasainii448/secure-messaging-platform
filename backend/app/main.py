@@ -17,7 +17,7 @@ from app.api.realtime import router as realtime_router
 from app.core.config import get_settings
 from app.db.session import get_db_session
 
-SCHEMA_REVISION = "0001"
+SCHEMA_REVISION = "0002"
 
 app = FastAPI(title="Secure Messaging Platform", version="0.1.0")
 app.add_middleware(

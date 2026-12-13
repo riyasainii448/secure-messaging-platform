@@ -9,6 +9,7 @@ class MessageCreate(BaseModel):
     model_config = ConfigDict(extra="forbid")
     client_message_id: str = Field(min_length=8, max_length=64, pattern=r"^[A-Za-z0-9:_-]+$")
     body: str = Field(min_length=1, max_length=4000)
+    reply_to_id: int | None = Field(default=None, gt=0, strict=True)
 
     @field_validator("body")
     @classmethod
@@ -25,6 +26,14 @@ class ReactionView(BaseModel):
     emoji: str
 
 
+class ReplyView(BaseModel):
+    id: int
+    sender_id: int
+    sender_name: str
+    body: str
+    created_at: int
+
+
 class MessageView(BaseModel):
     id: int
     conversation_id: int
@@ -35,6 +44,8 @@ class MessageView(BaseModel):
     created_at: int
     status: Literal["sent", "delivered", "read"] = "sent"
     reactions: list[ReactionView] = Field(default_factory=list)
+    reply_to: ReplyView | None = None
+    reply_unavailable: bool = False
 
 
 class MessagePage(BaseModel):
