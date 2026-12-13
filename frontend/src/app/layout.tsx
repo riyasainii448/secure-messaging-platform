@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <head><script dangerouslySetInnerHTML={{__html:"try{var t=localStorage.getItem('smp-theme');document.documentElement.dataset.theme=(t==='light'||t==='dark'||t==='system')?t:'light'}catch(e){}"}} /></head>
+      <head><script dangerouslySetInnerHTML={{__html:"try{var t=localStorage.getItem('smp-theme');document.documentElement.dataset.theme=location.pathname==='/chats'?((t==='light'||t==='dark'||t==='system')?t:'dark'):'light'}catch(e){}"}} /></head>
       <body><ThemeProvider>{children}</ThemeProvider></body>
     </html>
   );

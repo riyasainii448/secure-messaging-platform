@@ -85,13 +85,14 @@ export function RegisterForm() {
         {STEPS.map((title, i) => <li key={title} aria-current={i + 1 === step ? "step" : undefined} className={i + 1 <= step ? "reached" : ""}><span>{i + 1 < step ? <Check size={14} aria-hidden="true" /> : i + 1}</span>{title}</li>)}
       </ol>
       <div className="intro"><h1 id="registration-title" tabIndex={-1}>{step === 1 ? "Create your account" : step === 2 ? "Enter your verification code" : "Set up your profile"}</h1>
-        <p>{step === 1 ? "Enter your mobile number to get started, or use a username instead." : step === 2 ? "Enter the six-digit verification code to continue." : "Choose how friends will see you. Add your name and pick a profile picture."}</p></div>
+        <p>{step === 1 ? "Enter your mobile number with its country code, or choose a username instead." : step === 2 ? "Confirm your identifier and enter the six-digit fixed verification code." : "Choose how friends will see you. Add your name and pick a profile picture."}</p></div>
       <form className="auth-form" onSubmit={submit} noValidate>
         {step === 1 && <>
           <ModeSelector mode={mode} setMode={(value) => { setMode(value); setErrors({}); }} />
           <IdentifierFields mode={mode} username={username} phone={phone} setUsername={setUsername} setPhone={setPhone} errors={errors} both={both} />
           <label className="checkbox-row"><input type="checkbox" checked={both} onChange={(e) => { setBoth(e.target.checked); setErrors({}); }} />
             Also add {mode === "username" ? "a phone number" : "a username"} (optional)</label>
+          <p className="field-hint">Please review our <Link href="/help">help and privacy information</Link> before continuing.</p>
         </>}
         {step === 2 && <>
           <div className="identifier-summary"><span>{identity.phone_number ?? identity.username}</span><button type="button" onClick={() => go(1)}>Edit</button></div>

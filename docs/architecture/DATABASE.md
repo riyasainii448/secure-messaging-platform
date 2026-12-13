@@ -94,3 +94,5 @@ rerun inserts zero rows. The migration and seed command reproduce the dataset fr
 
 ## Phase 6 membership lifecycle
 Group writes serialize via the SQLite conversation-row update before checking live authority. The final admin cannot demote or leave a non-empty group without another active admin. Rejoining reuses the membership primary key, resets role and advances joined_at beyond existing messages; send timestamps respect active membership joins even within the same millisecond. Historical receipts remain attached to the original recipients. No schema change was required.
+
+Note to Self uses a reserved direct_key self:<owner_id> with one active member, distinct from normal canonical two-user direct keys. No new schema or migration; the service enforces the one-member invariant and all existing membership-scoped APIs apply.

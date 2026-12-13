@@ -99,6 +99,20 @@ async def create_direct(
         fail(error)
 
 
+@router.post(
+    "/conversations/self",
+    response_model=ConversationSummary,
+    dependencies=[Depends(require_trusted_origin)],
+)
+async def create_self(current: CurrentUser, db: DBSession, response: Response):
+    try:
+        summary, created = await service.get_or_create_self(db, current.user.id)
+        response.status_code = 201 if created else 200
+        return summary
+    except service.DirectoryError as error:
+        fail(error)
+
+
 @router.get("/conversations/{conversation_id}", response_model=ConversationSummary)
 async def get_conversation(conversation_id: int, current: CurrentUser, db: DBSession):
     try:

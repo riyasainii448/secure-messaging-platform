@@ -41,6 +41,9 @@ test.describe("polished messaging features",()=>{
     const context=await browser.newContext();
     try{
       const alice=await context.newPage();await login(alice,"alice");await open(alice,"Bob Example");
+      await page.getByRole("button",{name:"Settings",exact:true}).click();
+      await page.getByRole("radio",{name:"Light",exact:true}).check();
+      await page.getByRole("button",{name:"Close settings"}).click();
       await page.screenshot({path:info.outputPath("desktop-light.png")});
       await page.getByRole("button",{name:"Conversation details",exact:true}).click();
       const contact=page.getByRole("dialog",{name:"Conversation details"});

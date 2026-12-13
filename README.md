@@ -67,7 +67,7 @@ npm run dev
 ```
 Visit **http://localhost:3000** for the public landing page, choose Get started to register with an international phone number or username, enter the configured fixed code, choose a name and avatar, then open the protected chat workspace. Existing users can Log in. For the seeded demo sign in as `demo_alice` with OTP `123456`. Use a private/incognito window for another demo user. These accounts are seeded samples. Registration, contact discovery and messaging are real persistent workflows; phone verification uses a fixed code and messages are not end-to-end encrypted.
 
-Light is the default theme; change Light, Dark or System in Settings. Search users by name, username or complete international phone number.
+Dark is the default signed-in workspace theme; landing and onboarding remain light. Change Light, Dark or System in Settings. Search users by name, username or complete international phone number.
 
 Public pages: `/help`, `/blog`, `/developers`, `/mission`; English-only language selector and Get started links. Landing UI: edit `frontend/src/app/page.tsx` and `frontend/src/app/landing.module.css`; shared public navigation and pages use `frontend/src/components/public/`; chat workspace styles remain in `frontend/src/app/globals.css`. See [landing reference analysis](docs/research/LANDING_PAGE_RESEARCH.md).
 
@@ -107,3 +107,5 @@ Stop only your own backend server, then from `backend/` activate the virtual env
 
 ### File and camera attachments
 Run `python -m alembic upgrade head` before restarting the backend (migration 0003). Use the paperclip for JPEG/PNG/WebP/GIF, PDF, TXT/CSV or DOCX/XLSX/PPTX, up to 5 MiB each. Use the camera icon to capture a photo with permission on HTTPS/localhost, or choose a photo via the device picker. Preview or remove before Send. Images render in the conversation; documents download through authenticated membership-checked routes. 100 MiB aggregate storage limit. No malware scanning; sample data only.
+
+Note to Self is available from New chat or the overflow menu; notes use the same persistent message and attachment storage.

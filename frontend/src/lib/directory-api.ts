@@ -12,7 +12,7 @@ export interface MessagePreview { id: number; sender_id: number; body: string; c
 export interface Conversation {
   id: number; type: "direct" | "group"; name: string | null; avatar_url: string | null;
   updated_at: number; member_count: number; joined_at: number; direct_peer: PublicUser | null;
-  last_message: MessagePreview | null; unread_count: number;
+  last_message: MessagePreview | null; unread_count: number; is_self?: boolean;
 }
 const BASE = (process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8000/api").replace(/\/+$/, "");
 
@@ -51,5 +51,6 @@ export const directoryApi = {
   search: (q: string, signal?: AbortSignal) => request<PublicUser[]>("/users/search" + query(q), "GET", undefined, signal),
   add: (id: number) => request<Contact>("/contacts", "POST", { user_id: id }),
   remove: (id: number) => request<void>(`/contacts/${id}`, "DELETE"),
+  self: () => request<Conversation>("/conversations/self", "POST"),
   direct: (id: number) => request<Conversation>("/conversations/direct", "POST", { contact_user_id: id }),
 };

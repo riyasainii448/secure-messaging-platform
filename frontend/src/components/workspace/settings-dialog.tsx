@@ -21,7 +21,7 @@ export function SettingsDialog({profile,onSaved,onClose}:{profile:Profile;onSave
   }
   return <Modal title="Settings" closeLabel="Close settings" onClose={onClose} busy={busy}>
     <section aria-label="Profile settings" className="settings-section">
-      <div className="settings-profile"><Avatar name={name} path={avatar} size={64}/><div><h3>{name.trim()||"Your profile"}</h3><p className="group-note">{profile.username?`@${profile.username}`:profile.phone_number}</p></div></div>
+      <div className="settings-profile"><Avatar name={name} path={avatar} size={64}/><div><h3>{name.trim()||"Your profile"}</h3><p className="group-note">{profile.username?`@${profile.username}`:profile.phone_number}</p>{profile.username&&profile.phone_number&&<p className="group-note">{profile.phone_number} · only shown here</p>}</div></div>
       <form onSubmit={e=>{e.preventDefault();void save()}}>
         <label>Display name<input maxLength={100} value={name} onChange={e=>{setName(e.target.value);setNotice("")}} required disabled={busy}/></label>
         <fieldset className="avatar-fieldset"><legend>Profile picture</legend><div className="avatar-grid settings-avatars">{[null,...AVATARS].map((path,index)=><button key={path??"initials"} type="button" aria-pressed={avatar===path} aria-label={path?`Avatar ${index}`:"Initials avatar"} className={`avatar-option${avatar===path?" chosen":""}`} disabled={busy} onClick={()=>{setAvatar(path);setNotice("")}}><Avatar name={name} path={path} size={40}/>{path?`Avatar ${index}`:"Initials"}</button>)}</div></fieldset>

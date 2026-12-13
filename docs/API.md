@@ -115,3 +115,7 @@ The optional positive integer `reply_to_id` may be omitted or null for a normal 
 
 ## Attachments (revision 0003)
 POST /api/conversations/{id}/attachments accepts raw application/octet-stream, with X-Attachment-Metadata containing URI-encoded JSON (filename, caption, client_message_id, optional reply_to_id). Validates membership, same origin, size and approved file signatures; max 5 MiB/file and 100 MiB total. The message and blob commit atomically; retry preserves ID, body, quote and digest. History/pending/WebSocket contain metadata only. GET /api/conversations/{id}/attachments/{message_id} checks current membership and join boundary; ?inline=true previews recognized raster images only. Other formats forced to download. No malware scanner; sample data only.
+
+
+## Note to Self
+POST /api/conversations/self creates or returns the authenticated user's private conversation (201/200). No user ID is accepted from the client. Reserved direct_key self:<owner_id>, exactly one active member, is_self=true in summary and searchable Note to Self title. Existing history/send/attachment authorization remains membership-scoped; other users cannot discover or access this conversation. No recipient receipts for self messages. No database migration.

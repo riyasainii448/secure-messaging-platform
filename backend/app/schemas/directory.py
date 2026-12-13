@@ -46,3 +46,4 @@ class ConversationSummary(BaseModel):
     direct_peer: PublicUser | None
     last_message: MessagePreview | None
     unread_count: int
+    is_self: bool = False

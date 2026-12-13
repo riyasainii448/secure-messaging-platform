@@ -12,13 +12,14 @@ Based on all four pages of the Scaler SDE full-stack assignment and the supplied
 | Sending/sent/delivered/read, typing, timestamps | P0 | contextual state and indicators | monotonic receipts, socket typing | multi-client tests |
 | Group create, send/receive, members, admin add/remove | P0 | group modals, thread | groups/roles, active membership | three-user lifecycle, concurrency |
 | Layout, modals, search/filter, notification/toast | P0 | responsive workspace; in-app toast, unread filter | server-derived counts, real events | browser journeys |
-| Settings placeholders (privacy, notifications, appearance) | P0 | privacy/notification preferences labeled Coming soon; appearance functional | light default, persistent local theme | settings browser |
+| Settings placeholders (privacy, notifications, appearance) | P0 | privacy/notification preferences labeled Coming soon; appearance functional | dark workspace default, light onboarding, persistent local theme | settings browser |
 | Voice/video calls, stories, linked devices | P1 user preference; permitted placeholder | explicitly Coming soon in settings | not implemented | settings browser |
 | Actual E2EE | permitted mock | clear security note | plaintext SQLite; no cryptographic protocol | documented assumption |
 | Emoji reactions and dark mode | P1 user preference, optional assignment bonus | reaction picker/chips, system/light/dark | reaction rows and live notifications; local theme | two-user/appearance browser |
 | Responsive desktop/tablet/mobile | P1 user preference, optional assignment bonus | original responsive layout; 320px minimum | same APIs | browser widths |
 | Reply-to / quoted messages | P2 bonus | implemented | persistent reference, authorization and redaction | live and API tests |
 | Attachments and camera capture | P2 bonus | implemented | persistent protected binary storage | hosted CI #7 passed, synthetic camera |
+| Note to Self | user requested | implemented | private one-member conversation | hosted regression pending |
 | Disappearing messages, wider shortcuts | P2 | deferred | deferred | not claimed |
 | SQLite schema with relationships and sample data | P0 | fictional demo accounts | nine tables and migrations | migration, integrity, seed/restart tests |
 | Public source repository | P0 | frontend directory | backend directory | verified repository public and commit |

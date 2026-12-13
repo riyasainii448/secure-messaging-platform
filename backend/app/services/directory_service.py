@@ -131,6 +131,10 @@ async def conversation_summaries(
             or_(
                 and_(Conversation.type == "group", Conversation.name.icontains(q, autoescape=True)),
                 and_(Conversation.type == "direct", peer_match),
+                and_(
+                    Conversation.direct_key == f"self:{owner_id}",
+                    Conversation.name.icontains(q, autoescape=True),
+                ),
             )
         )
     items = (
@@ -228,6 +232,7 @@ async def conversation_summaries(
                 direct_peer=PublicUser.model_validate(peer) if peer else None,
                 last_message=MessagePreview.model_validate(preview) if preview else None,
                 unread_count=unread.get(conv.id, 0),
+                is_self=conv.direct_key == f"self:{owner_id}" and len(members[conv.id]) == 1,
             )
         )
     return results
@@ -270,5 +275,43 @@ async def get_or_create_direct(db: AsyncSession, owner_id: int, target_id: int):
         if set(active) != {owner_id, target_id}:
             await db.rollback()
             raise DirectoryError(409, "Direct conversation membership is inconsistent")
+    await db.commit()
+    return await get_conversation(db, owner_id, cid), created
+
+
+async def get_or_create_self(db: AsyncSession, owner_id: int):
+    # Reserved key namespace avoids collisions with ordinary two-user direct conversations.
+    key = f"self:{owner_id}"
+    now = utc_now_ms()
+    result = await db.execute(
+        insert(Conversation)
+        .values(
+            type="direct",
+            name="Note to Self",
+            direct_key=key,
+            created_by=owner_id,
+            created_at=now,
+            updated_at=now,
+        )
+        .on_conflict_do_nothing(index_elements=["direct_key"])
+    )
+    created = result.rowcount == 1
+    conversation = await db.scalar(select(Conversation).where(Conversation.direct_key == key))
+    cid = conversation.id
+    if created:
+        db.add(
+            ConversationMember(conversation_id=cid, user_id=owner_id, role="member", joined_at=now)
+        )
+    else:
+        active = (
+            await db.scalars(
+                select(ConversationMember.user_id).where(
+                    ConversationMember.conversation_id == cid, ConversationMember.left_at.is_(None)
+                )
+            )
+        ).all()
+        if active != [owner_id]:
+            await db.rollback()
+            raise DirectoryError(409, "Note to Self membership is inconsistent")
     await db.commit()
     return await get_conversation(db, owner_id, cid), created

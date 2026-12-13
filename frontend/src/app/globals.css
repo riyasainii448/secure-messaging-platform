@@ -440,3 +440,27 @@ textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .attachment-download{display:flex;align-items:center;gap:8px;color:inherit;background:var(--surface);color:var(--text);padding:9px;border-radius:10px;min-width:0;overflow-wrap:anywhere}.attachment-download span{min-width:0;flex:1}.attachment-download strong,.attachment-download small{display:block;font-size:12px}.attachment-download small{color:var(--muted)}.attachment-download svg{flex:none}
 .camera-preview{width:100%;max-height:320px;object-fit:contain;background:#20252e;border-radius:14px;aspect-ratio:4/3}
 @media(max-width:760px){.composer-tool{width:34px;height:44px}.composer-row{gap:4px}.attachment-card img{max-height:220px}}
+
+/* Simple entry dashboard, mobile profile and accessible popovers. */
+.mobile-profile-button{display:none}
+.sidebar-header>div:first-of-type{flex:1;min-width:0}
+.workspace-menu,.composer-menu{position:relative;flex:none}
+.workspace-menu summary,.composer-menu summary{list-style:none;cursor:pointer}
+.workspace-menu summary::-webkit-details-marker,.composer-menu summary::-webkit-details-marker{display:none}
+.workspace-menu-panel,.composer-menu-panel{position:absolute;z-index:10;right:0;top:calc(100% + 6px);display:grid;min-width:max-content;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:14px;padding:6px;box-shadow:0 10px 35px #1114}
+.workspace-menu-panel button,.composer-menu-panel button,.workspace-menu-panel span,.composer-menu-panel span{display:flex;align-items:center;gap:10px;min-height:42px;padding:9px 13px;border:0;border-radius:8px;text-align:left;background:transparent;color:inherit;font-size:13px}
+.workspace-menu-panel button:hover,.composer-menu-panel button:hover{background:var(--tint);color:var(--accent)}
+.workspace-menu-panel span,.composer-menu-panel span{color:var(--muted);font-size:11px}
+.composer-menu-panel{top:auto;bottom:calc(100% + 8px);left:0;right:auto}
+.emoji-menu .composer-menu-panel{left:auto;right:0}
+.emoji-panel{grid-template-columns:repeat(4,1fr);min-width:180px}
+.emoji-panel button{display:grid;place-items:center;min-width:40px;padding:5px;font-size:20px}
+.self-shortcut{display:flex;align-items:center;text-align:left;width:100%;gap:12px;min-height:68px;padding:10px;background:var(--tint);border:1px solid var(--border);border-radius:14px;color:var(--text)}
+.self-shortcut>span:nth-child(2){flex:1;display:grid;gap:2px}.self-shortcut small{color:var(--muted)}
+.self-avatar{background:var(--tint);color:var(--accent)}
+.welcome-blocks{display:grid;gap:9px;margin-top:14px}.workspace-feedback .welcome-blocks>button,.welcome-blocks>div{display:flex;align-items:center;gap:12px;text-align:left;padding:13px;min-height:65px;border:1px solid var(--border);background:var(--workspace-paper);border-radius:15px;color:var(--accent);width:100%}
+.welcome-blocks span{display:grid;gap:3px;color:var(--text);font-size:14px;font-weight:650}.welcome-blocks small{font-weight:400;color:var(--muted);font-size:12px}
+.conversation-empty{background:var(--workspace-paper)}.empty-orbit{border-style:solid;opacity:.16}
+:root[data-theme=dark] .chat-workspace{--workspace-paper:#171a21;--workspace-soft:#252a35;--message-blue:#38518e}
+@media(max-width:760px){.mobile-profile-button{display:grid;place-items:center;border:0;background:none;padding:0;flex:none}.sidebar-header{gap:8px;padding-inline:10px}.sidebar-header h1{font-size:24px}.sidebar-header .workspace-kicker{font-size:9px}.sidebar-actions{gap:0}.sidebar-actions .workspace-icon{width:36px;height:44px}.workspace-menu-panel{right:0}.composer-menu-panel{max-width:calc(100vw - 24px)}}
+@media(prefers-reduced-motion:no-preference){.chat-workspace,.auth-shell{animation:route-appear .18s ease-out}@keyframes route-appear{from{opacity:.7}to{opacity:1}}}

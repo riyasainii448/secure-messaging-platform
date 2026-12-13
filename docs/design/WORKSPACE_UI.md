@@ -31,3 +31,12 @@ Revisited public Signal support descriptions of settings, group management and a
 
 ## Reply and typing refinement
 Public reference: https://support.signal.org/hc/en-us/articles/6851465208986-Reply-to-a-specific-message and https://support.signal.org/hc/en-us/articles/360020798451-Typing-Indicators. Original accessible reply control next to reaction action; click to select, composer preview with sender/excerpt, cancel X and Escape, quoted card within the sent bubble. If the original is loaded, the quote can scroll to it. Retry retains the selected quote and client ID. The server masks a pre-join quote rather than exposing historical content. Animated three-dot typing bubble with real sender label, no animation under reduced motion. Delivered and read receipt icon weights differ while accessible names remain.
+
+
+## Final dashboard and onboarding refinement
+Reference review: official Signal registration, Note to Self and screen security documentation. The supplied private screenshot ZIP could not be materialized; no screenshot contents are claimed or published. Used the user's detailed description and public workflows, preserving Pingnal's distinct visual design.
+- Dark is default for /chats; public pages and auth stay light. Existing explicit device preference is honored in the workspace, with a short reduced-motion-aware route appearance transition.
+- Mobile profile shortcut, new-account welcome cards, searchable new-message contact list, three-dot actions, real Note to Self, grouped attachment menu and emoji insertion. Unimplemented archive/contact/location sharing clearly labeled Coming soon.
+- Note to Self is created on demand with a reserved self key and one authorized member. It reuses actual message/history/file/quote/reaction infrastructure; ordinary direct-chat self-selection remains rejected. No schema change.
+- Phone-first registration confirms identifier and fixed-code verification, profile preview and help/privacy guidance. No fake SMS or PIN.
+- Native platform screenshot protection cannot be guaranteed by an ordinary browser app; no screenshot interception added.

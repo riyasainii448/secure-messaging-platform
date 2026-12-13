@@ -72,10 +72,12 @@ test.describe("actual FastAPI authentication journeys", () => {
         await p.getByRole("button",{name:"Create account"}).click();
       }
       await expect(p.getByRole("heading",{name:"Chats",exact:true})).toBeVisible();
-      await expect(p.locator("html")).toHaveAttribute("data-theme","light");
+      await expect(p.locator("html")).toHaveAttribute("data-theme","dark");
     }
     try{
       await register(page,"+1 202 555 0161",first,2);
+      await expect(page.getByRole("button",{name:/Note to Self/})).toBeVisible();
+      await page.screenshot({path:info.outputPath("empty-dashboard-dark.png")});
       await register(recipient,secondPhone,second,4);
       await page.getByRole("button",{name:"New chat"}).click();
       await page.getByRole("textbox",{name:"Search contacts and users"}).fill(secondPhone);
@@ -119,6 +121,7 @@ test.describe("actual FastAPI authentication journeys", () => {
           return stream;
         }});
       });
+      await page.getByLabel("Add attachment").click();
       await page.getByRole("button",{name:"Open camera"}).click();
       const camera=page.getByRole("dialog",{name:"Take a photo"});
       await camera.getByRole("button",{name:"Capture photo"}).click();
@@ -137,6 +140,18 @@ test.describe("actual FastAPI authentication journeys", () => {
       await recipient.getByRole("list",{name:"Conversations"}).getByRole("button",{name:new RegExp(first)}).click();
       await expect(recipient.getByRole("region",{name:"Message history"}).getByText(reply,{exact:true})).toBeVisible();
       await expect(recipient.getByRole("link",{name:"Download notes.txt",exact:true})).toBeVisible();
+      await recipient.getByRole("button",{name:"New chat"}).click();
+      await recipient.getByRole("textbox",{name:"Search contacts and users"}).fill("Note to Self");
+      await recipient.getByRole("button",{name:/Note to Self/}).click();
+      await expect(recipient.getByRole("heading",{name:"Note to Self",exact:true})).toBeVisible();
+      await recipient.getByRole("textbox",{name:"Message",exact:true}).fill("Private note fixture");
+      await recipient.getByLabel("Choose emoji").click();
+      await recipient.getByRole("button",{name:"Insert 🎉"}).click();
+      await recipient.getByRole("button",{name:"Send message"}).click();
+      await expect(recipient.getByRole("region",{name:"Message history"}).getByText(/Private note fixture/)).toBeVisible();
+      await recipient.reload();
+      await recipient.getByRole("list",{name:"Conversations"}).getByRole("button",{name:/Note to Self/}).click();
+      await expect(recipient.getByRole("region",{name:"Message history"}).getByText(/Private note fixture/)).toBeVisible();
     }finally{await context.close()}
   });
 });

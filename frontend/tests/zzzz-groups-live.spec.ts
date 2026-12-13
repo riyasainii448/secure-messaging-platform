@@ -80,6 +80,9 @@ test.describe("actual group lifecycle",()=>{
   test("mobile group dialog fits and can be dismissed",async({page},info)=>{
     test.setTimeout(90000);
     await page.setViewportSize({width:320,height:720});await login(page,"dana");
+    await page.getByRole("button",{name:"Mobile profile settings"}).click();
+    await expect(page.getByRole("dialog",{name:"Settings"})).toBeVisible();
+    await page.getByRole("button",{name:"Close settings"}).click();
     await page.getByRole("button",{name:"New group"}).click();
     const dialog=page.getByRole("dialog",{name:"New group"});
     await expect(dialog).toBeVisible();

@@ -191,3 +191,6 @@ Added migration 0003, bounded persistent attachments, authorized download and im
 - Hosted CI #7 verified 179/179 backend, 49/49 Chromium tests, lint, build, Compose, gateway, DB/WebSocket and backend restart persistence. Synthetic camera capture and live file download passed; physical camera not exercised.
 ### Pingnal branding
 User selected Pingnal as the application name. Updated public and signed-in branding, auth frames, browser titles, API title and original favicon. Repo slug, data and technical environment names unchanged. New branding assertion in landing regression; separate CI run pending.
+
+### Final dashboard and onboarding refinement
+Public reference research and user description informed private Note to Self, dark workspace default, light auth/public transition, mobile profile, empty dashboard shortcuts, overflow menu, grouped attachment actions and emoji composer; permitted placeholders labeled. Private ZIP materialization failed; no screenshot visual comparison claimed. No new dependency, migration, or screenshot-blocking feature. Backend Ruff passed; hosted full regression pending.
