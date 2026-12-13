@@ -1,5 +1,6 @@
 "use client";
 import { apiBase } from "./api-base";
+import { request } from "./directory-api";
 import { useEffect, useRef, useState, useCallback } from "react";
 import { messageApi, type Message, type MessageStatus, type Reaction } from "./message-api";
 
@@ -16,10 +17,10 @@ export type LiveEvent =
 export type LiveConnection = ReturnType<typeof useRealtime>;
 
 function endpoint(){
-  const base=apiBase();
+  const base=process.env.NEXT_PUBLIC_WS_ORIGIN || apiBase();
   const url=new URL(base,window.location.origin);
   url.protocol=url.protocol==="https:"?"wss:":"ws:";
-  url.pathname=url.pathname.replace(/\/api$/, "")+"/ws";
+  url.pathname=url.pathname.replace(/\/$/, "").replace(/\/api$/, "")+"/ws";
   return url.toString();
 }
 
@@ -58,10 +59,21 @@ export function useRealtime(ownerId:number, onEvent:(event:LiveEvent)=>void){
         }
       }catch{/* Retry on the next reconnect or when the conversation is opened. */}
     }
-    function connect(){
+    function retry(){
+      if(stopped)return;
+      recovery?.abort();socket.current=null;setState("offline");setOnline(new Set());
+      timer=setTimeout(connect,Math.min(10000,500*2**Math.min(retries++,5)));
+    }
+    async function connect(){
       if(stopped)return;
       setState("connecting");
-      ws=new WebSocket(endpoint());socket.current=ws;
+      try {
+        const ticket=process.env.NEXT_PUBLIC_WS_ORIGIN
+          ? await request<{ticket:string}>("/realtime/ticket","POST",{}) : null;
+        if(stopped)return;
+        ws=ticket ? new WebSocket(endpoint(),["pingnal.v1","ticket."+ticket.ticket]) : new WebSocket(endpoint());
+        socket.current=ws;
+      }catch{retry();return}
       ws.onmessage=event=>{
         if(stopped)return;
         let item:LiveEvent;
@@ -77,11 +89,7 @@ export function useRealtime(ownerId:number, onEvent:(event:LiveEvent)=>void){
         latest.current(item);
         listeners.current.forEach(listener=>listener(item));
       };
-      ws.onclose=()=>{
-        if(stopped)return;
-        recovery?.abort();socket.current=null;setState("offline");setOnline(new Set());
-        timer=setTimeout(connect,Math.min(10000,500*2**Math.min(retries++,5)));
-      };
+      ws.onclose=retry;
       ws.onerror=()=>ws?.close();
     }
     timer=setTimeout(connect,0);

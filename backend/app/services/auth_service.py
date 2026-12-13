@@ -123,7 +123,10 @@ async def login(
 
 
 async def authenticate(db: AsyncSession, token: str | None) -> AuthContext | None:
-    token_hash = token_hash_if_valid(token)
+    return await authenticate_hash(db, token_hash_if_valid(token))
+
+
+async def authenticate_hash(db: AsyncSession, token_hash: str | None) -> AuthContext | None:
     if token_hash is None:
         return None
     row = (

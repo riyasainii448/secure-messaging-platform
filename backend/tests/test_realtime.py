@@ -15,11 +15,11 @@ from app.services.realtime_hub import hub
 
 
 @asynccontextmanager
-async def connect(http, *, origin="http://localhost:3000"):
+async def connect(http, *, origin="http://localhost:3000", ticket=None):
     inbox, outbox = asyncio.Queue(), asyncio.Queue()
     token = http.cookies.get("smp_session")
     headers = [(b"origin", origin.encode())]
-    if token:
+    if token and ticket is None:
         headers.append((b"cookie", f"smp_session={token}".encode()))
     scope = {
         "type": "websocket",
@@ -31,7 +31,7 @@ async def connect(http, *, origin="http://localhost:3000"):
         "headers": headers,
         "server": ("test", 80),
         "client": ("127.0.0.1", 12345),
-        "subprotocols": [],
+        "subprotocols": ["pingnal.v1", "ticket." + ticket] if ticket else [],
         "root_path": "",
     }
     await inbox.put({"type": "websocket.connect"})
@@ -240,3 +240,34 @@ async def test_socket_rejects_binary_and_oversize(socket_db):
             await ready(out)
             await inbox.put({"type": "websocket.receive", "text": "x" * 16001})
             assert (await event(out, "websocket.close"))["code"] == 1009
+
+
+async def test_ticket_connection_replay_and_revocation(socket_db):
+    async with client() as a:
+        assert (await a.post("/api/realtime/ticket")).status_code == 401
+        await login(a, "alice")
+        response = await a.post("/api/realtime/ticket")
+        assert response.status_code == 200
+        assert response.headers["cache-control"] == "no-store"
+        token = response.json()["ticket"]
+        async with connect(a, ticket=token) as (_, out):
+            assert (await event(out, "websocket.accept"))["subprotocol"] == "pingnal.v1"
+            await event(out, "connection.ready")
+        async with connect(a, ticket=token) as (_, out):
+            assert (await event(out, "websocket.close"))["code"] == 1008
+        token = (await a.post("/api/realtime/ticket")).json()["ticket"]
+        await a.post("/api/auth/logout")
+        async with connect(a, ticket=token) as (_, out):
+            assert (await event(out, "websocket.close"))["code"] == 1008
+
+
+def test_ticket_expiry_and_origin(monkeypatch):
+    from app.services import socket_tickets
+
+    monkeypatch.setattr(socket_tickets, "_tickets", {})
+    monkeypatch.setattr(socket_tickets, "monotonic", lambda: 10)
+    ticket = socket_tickets.issue("hash", "https://frontend.example")
+    assert socket_tickets.consume(ticket, "https://other.example") is None
+    ticket = socket_tickets.issue("hash", "https://frontend.example")
+    monkeypatch.setattr(socket_tickets, "monotonic", lambda: 41)
+    assert socket_tickets.consume(ticket, "https://frontend.example") is None

@@ -6,7 +6,16 @@ from collections import deque
 from time import monotonic
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Query, WebSocket, WebSocketDisconnect
+from fastapi import (
+    APIRouter,
+    Depends,
+    HTTPException,
+    Query,
+    Request,
+    Response,
+    WebSocket,
+    WebSocketDisconnect,
+)
 from pydantic import BaseModel, Field, ValidationError
 from sqlalchemy import select
 
@@ -14,7 +23,8 @@ from app.api.deps import AppSettings, CurrentUser, DBSession, require_trusted_or
 from app.db.session import get_session_factory
 from app.models import ConversationMember, Message, MessageReceipt, User
 from app.schemas.messaging import MessageCreate, MessageView
-from app.services.auth_service import SESSION_COOKIE, authenticate
+from app.services import socket_tickets
+from app.services.auth_service import SESSION_COOKIE, authenticate_hash, token_hash_if_valid
 from app.services.directory_service import DirectoryError
 from app.services.messaging_service import (
     attachment_views,
@@ -98,6 +108,19 @@ class SocketSend(MessageCreate):
     conversation_id: int = Field(gt=0)
 
 
+@router.post("/api/realtime/ticket", dependencies=[Depends(require_trusted_origin)])
+async def realtime_ticket(request: Request, response: Response, current: CurrentUser):
+    origin = request.headers.get("origin")
+    session_hash = token_hash_if_valid(request.cookies.get(SESSION_COOKIE))
+    if not origin or not session_hash:
+        raise HTTPException(403, "Browser session required")
+    ticket = socket_tickets.issue(session_hash, origin)
+    if ticket is None:
+        raise HTTPException(429, "Too many pending connections")
+    response.headers["Cache-Control"] = "no-store"
+    return {"ticket": ticket}
+
+
 @router.websocket("/ws")
 async def socket(ws: WebSocket, settings: AppSettings):
     origin = ws.headers.get("origin")
@@ -106,16 +129,26 @@ async def socket(ws: WebSocket, settings: AppSettings):
         await ws.close(code=1008)
         return
     factory = get_session_factory()
-    token = ws.cookies.get(SESSION_COOKIE)
+    protocols = ws.scope.get("subprotocols", [])
+    offered = [p[len(socket_tickets.PREFIX):] for p in protocols if p.startswith(socket_tickets.PREFIX)]
+    negotiated = None
+    if offered:
+        if len(offered) != 1 or socket_tickets.PROTOCOL not in protocols:
+            await ws.close(code=1008)
+            return
+        session_hash = socket_tickets.consume(offered[0], origin)
+        negotiated = socket_tickets.PROTOCOL
+    else:
+        session_hash = token_hash_if_valid(ws.cookies.get(SESSION_COOKIE))
     async with factory() as db:
-        auth = await authenticate(db, token)
+        auth = await authenticate_hash(db, session_hash)
         if auth is None:
             await ws.close(code=1008)
             return
         uid = auth.user.id
         name = auth.user.display_name
     connection = Connection(uid)
-    await ws.accept()
+    await ws.accept(subprotocol=negotiated)
     first = hub.add(connection)
     receive = asyncio.create_task(ws.receive())
     outgoing = asyncio.create_task(connection.queue.get())
@@ -139,7 +172,7 @@ async def socket(ws: WebSocket, settings: AppSettings):
                 {receive, outgoing, overflow}, timeout=5, return_when=asyncio.FIRST_COMPLETED
             )
             async with factory() as db:
-                current_auth = await authenticate(db, token)
+                current_auth = await authenticate_hash(db, session_hash)
                 if current_auth is None:
                     await ws.close(code=1008)
                     break

@@ -30,3 +30,5 @@ Official references: https://docs.docker.com/compose/how-tos/startup-order ; htt
 
 ## Split Railway/Vercel trial deployment
 Railway service root is /backend, with port 8000, /health readiness and persistent volume /app/data. The container prepares volume ownership then drops privileges before migrations and serving. On Vercel set root frontend, NEXT_PUBLIC_API_BASE=/api and PINGNAL_BACKEND_ORIGIN to the Railway HTTPS origin. Configure ALLOWED_ORIGINS on Railway to the exact Vercel HTTPS origin and verify cookie and WebSocket proxy behavior before accepting the release.
+
+The split-hosted frontend uses its same-origin HTTP session to request a one-use, origin-bound 30-second WebSocket ticket. The browser connects directly to Railway via WSS; the reusable session cookie stays HttpOnly on the frontend origin. Existing local/Compose cookie-based sockets remain supported.

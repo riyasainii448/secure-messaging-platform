@@ -4,6 +4,7 @@ import type { NextConfig } from "next";
 // Local and Compose builds remain unchanged when the variable is unset.
 const origin = process.env.PINGNAL_BACKEND_ORIGIN;
 const nextConfig: NextConfig = {
+  env: { NEXT_PUBLIC_WS_ORIGIN: origin ?? "" },
   async rewrites() {
     if (!origin) return [];
     const url = new URL(origin);
@@ -12,7 +13,6 @@ const nextConfig: NextConfig = {
     }
     return [
       { source: "/api/:path*", destination: url.origin + "/api/:path*" },
-      { source: "/ws", destination: url.origin + "/ws" },
       { source: "/health", destination: url.origin + "/health" },
     ];
   },
