@@ -109,3 +109,6 @@ Stop only your own backend server, then from `backend/` activate the virtual env
 Run `python -m alembic upgrade head` before restarting the backend (migration 0003). Use the paperclip for JPEG/PNG/WebP/GIF, PDF, TXT/CSV or DOCX/XLSX/PPTX, up to 5 MiB each. Use the camera icon to capture a photo with permission on HTTPS/localhost, or choose a photo via the device picker. Preview or remove before Send. Images render in the conversation; documents download through authenticated membership-checked routes. 100 MiB aggregate storage limit. No malware scanning; sample data only.
 
 Note to Self is available from New chat or the overflow menu; notes use the same persistent message and attachment storage.
+
+### If the local development UI seems to reload
+For a production-like preview, stop the frontend and run `npm run build` followed by `npm start` from frontend. Keep the backend running. Forms remain disabled until JavaScript is ready, preventing native reloads; use +country-code international numbers or a ten-digit Indian mobile number. If JavaScript fails to load, check browser developer console and ensure localhost is consistent across frontend and API.

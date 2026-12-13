@@ -8,12 +8,14 @@ import { focusField, validateIdentity, validateName, validateOtp, type Identifie
 import { AuthFrame, ErrorNotice } from "./auth-frame";
 import { Avatar, AVATARS, CodeField, Field, IdentifierFields, ModeSelector } from "./fields";
 import { useCooldown } from "./use-cooldown";
+import { useFormReady } from "./use-form-ready";
 
 const STEPS = ["Phone / username", "Verification", "Profile"];
 type Step = 1 | 2 | 3;
 
 export function RegisterForm() {
   const router = useRouter();
+  const ready = useFormReady();
   const [step, setStep] = useState<Step>(1);
   const [mode, setMode] = useState<IdentifierMode>("phone_number");
   const [both, setBoth] = useState(false);
@@ -35,7 +37,7 @@ export function RegisterForm() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy.current || seconds) return;
+    if (!ready || busy.current || seconds) return;
     setNotice("");
     const { identity, errors: identityErrors } = validateIdentity(mode, username, phone, both);
     if (step === 1) {
@@ -86,11 +88,13 @@ export function RegisterForm() {
       </ol>
       <div className="intro"><h1 id="registration-title" tabIndex={-1}>{step === 1 ? "Create your account" : step === 2 ? "Enter your verification code" : "Set up your profile"}</h1>
         <p>{step === 1 ? "Enter your mobile number with its country code, or choose a username instead." : step === 2 ? "Confirm your identifier and enter the six-digit fixed verification code." : "Choose how friends will see you. Add your name and pick a profile picture."}</p></div>
-      <form className="auth-form" onSubmit={submit} noValidate>
+      <form className="auth-form" onSubmit={submit} method="post" noValidate>
+        {!ready && <p role="status" className="field-hint">Getting the form ready…</p>}
+        <fieldset className="auth-controls" disabled={!ready || pending}>
         {step === 1 && <>
-          <ModeSelector mode={mode} setMode={(value) => { setMode(value); setErrors({}); }} />
+          <ModeSelector mode={mode} setMode={(value) => { setMode(value); setErrors({}); setNotice(""); }} />
           <IdentifierFields mode={mode} username={username} phone={phone} setUsername={setUsername} setPhone={setPhone} errors={errors} both={both} />
-          <label className="checkbox-row"><input type="checkbox" checked={both} onChange={(e) => { setBoth(e.target.checked); setErrors({}); }} />
+          <label className="checkbox-row"><input type="checkbox" checked={both} onChange={(e) => { setBoth(e.target.checked); setErrors({}); setNotice(""); }} />
             Also add {mode === "username" ? "a phone number" : "a username"} (optional)</label>
           <p className="field-hint">Please review our <Link href="/help">help and privacy information</Link> before continuing.</p>
         </>}
@@ -115,11 +119,12 @@ export function RegisterForm() {
           </fieldset>
         </>}
         {notice && <ErrorNotice>{notice}</ErrorNotice>}
-        <button type="submit" className="primary-button" disabled={pending || seconds > 0}>
+        <button type="submit" className="primary-button" disabled={!ready || pending || seconds > 0}>
           {pending ? "Creating account…" : seconds ? `Retry in ${seconds}s` : step === 3 ? "Create account" : "Continue"}
           <ArrowRight size={18} aria-hidden="true" />
         </button>
         {pending && <p role="status" className="sr-only">Creating account</p>}
+        </fieldset>
       </form>
       <p className="switch-link">Already registered? <Link href="/login">Sign in</Link></p>
     </AuthFrame>

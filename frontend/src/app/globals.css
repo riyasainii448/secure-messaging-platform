@@ -483,3 +483,12 @@ textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
  .workspace-feedback .welcome-blocks>button:first-child{grid-column:1/-1;min-height:62px;flex-direction:row;align-items:center;background:var(--tint)}
  .workspace-feedback .welcome-blocks span{min-width:0}
 }
+
+/* Keep native submission and focus inert until hydration, with generous radio targets. */
+.auth-controls{min-width:0;margin:0;padding:0;border:0;display:grid;gap:inherit}
+.auth-controls:disabled{opacity:.72}
+.mode input,.avatar-option input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.mode:focus-within,.avatar-option:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.mode input:disabled,.avatar-option input:disabled{cursor:wait}
+
+.avatar-option{position:relative}

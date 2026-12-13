@@ -255,3 +255,47 @@ test("mobile-first signup stays visible during session delay and defaults to lig
   await page.getByRole("button",{name:"Create account"}).click();
   await expect(page.getByRole("heading",{name:"Chats"})).toBeVisible();
 });
+
+
+test("signup and login controls keep a single document", async ({page}) => {
+  const {requests}=await contract(page);
+  await page.goto("/");
+  await page.evaluate(()=>document.documentElement.setAttribute("data-navigation-test","original"));
+  await page.getByRole("main").getByRole("link",{name:"Get started",exact:true}).click();
+  const phone=page.getByRole("radio",{name:"Phone number"});
+  const username=page.getByRole("radio",{name:"Username"});
+  await expect(phone).toBeEnabled();
+  await username.click();
+  await expect(username).toBeChecked();
+  await page.getByRole("textbox",{name:"Username",exact:true}).fill("new_user");
+  await phone.click();
+  await page.getByRole("textbox",{name:"Phone number",exact:true}).fill("9876501234");
+  await page.getByRole("button",{name:"Continue",exact:true}).click();
+  await expect(page.getByRole("heading",{name:"Enter your verification code"})).toBeVisible();
+  await expect(page.getByText("+919876501234",{exact:true})).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("data-navigation-test","original");
+  await page.getByRole("link",{name:"Sign in",exact:true}).click();
+  await expect(page.getByRole("heading",{name:"Sign in",exact:true})).toBeVisible();
+  await page.getByRole("radio",{name:"Phone number"}).click();
+  await page.getByRole("radio",{name:"Username"}).click();
+  await fillUsername(page,"demo_alice");
+  await page.getByRole("button",{name:"Sign in",exact:true}).click();
+  await expect(page.getByRole("heading",{name:"Chats",exact:true})).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("data-navigation-test","original");
+  expect(requests[0].payload).toEqual({username:"demo_alice",otp:"123456"});
+});
+
+test("server-rendered auth form cannot submit before hydration",async({browser})=>{
+  const context=await browser.newContext({javaScriptEnabled:false});
+  try{
+    const page=await context.newPage();
+    await page.goto("/register");
+    await expect(page.getByRole("button",{name:"Continue",exact:true})).toBeDisabled();
+    await expect(page.getByRole("radio",{name:"Username"})).toBeDisabled();
+    await expect(page.getByRole("textbox",{name:"Phone number",exact:true})).toBeDisabled();
+    await expect(page.getByText("Getting the form ready",{exact:false})).toBeVisible();
+    await page.goto("/login");
+    await expect(page.getByRole("button",{name:"Sign in",exact:true})).toBeDisabled();
+    await expect(page.getByRole("textbox",{name:"Username",exact:true})).toBeDisabled();
+  }finally{await context.close()}
+});

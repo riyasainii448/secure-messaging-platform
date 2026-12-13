@@ -6,7 +6,8 @@ export function normalizedUsername(value: string) {
   return value.trim().toLowerCase();
 }
 export function normalizedPhone(value: string) {
-  return value.trim().replace(/[ ()-]/g, "");
+  const compact = value.trim().replace(/[ ()-]/g, "");
+  return /^[6-9][0-9]{9}$/.test(compact) ? `+91${compact}` : compact;
 }
 export function validateIdentity(mode: IdentifierMode, username: string, phone: string, both = false) {
   const errors: FieldErrors = {};

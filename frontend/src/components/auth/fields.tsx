@@ -42,7 +42,7 @@ export function IdentifierFields({ mode, username, phone, setUsername, setPhone,
           onChange={(e) => setUsername(e.target.value)} aria-invalid={!!errors.username}
           aria-describedby={`username-hint${errors.username ? " username-error" : ""}`} placeholder="Your username" />
       </Field>}
-      {(mode === "phone_number" || both) && <Field id="phone_number" label="Phone number" hint="Include your international country code, for example +91." error={errors.phone_number}>
+      {(mode === "phone_number" || both) && <Field id="phone_number" label="Phone number" hint="Use a 10-digit Indian number or include the international country code (e.g. +91)." error={errors.phone_number}>
         <input id="phone_number" name="phone_number" type="tel" autoComplete="tel" value={phone}
           onChange={(e) => setPhone(e.target.value)} aria-invalid={!!errors.phone_number}
           aria-describedby={`phone_number-hint${errors.phone_number ? " phone_number-error" : ""}`} placeholder="+91 90000 00000" />

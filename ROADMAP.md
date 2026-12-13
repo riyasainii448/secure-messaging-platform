@@ -197,3 +197,6 @@ Public reference research and user description informed private Note to Self, da
 
 ### Mobile welcome and desktop inbox refinement
 Individual reference OCR and user descriptions informed a quieter desktop inbox and mobile welcome shortcuts for groups, invitations and stories. Mobile Calls and Stories are explicitly unavailable; invitations surface the current app address. No private screenshot was copied into source. TypeScript and targeted ESLint passed; hosted browser regression remains pending.
+
+### Authentication navigation recovery
+Guarded server-rendered login and registration controls until hydration, prevented native GET form fallback, enlarged identifier/avatar radio click targets, and accepted Indian local mobile input alongside international numbers. Added no-JavaScript and same-document navigation regressions. Production build passed; local browser runner could not bind port 3000, hosted acceptance pending.
