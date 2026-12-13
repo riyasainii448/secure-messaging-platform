@@ -5,9 +5,9 @@ import { useSession } from "./use-session";
 
 export function SessionGate({ children, entry = false }: { children?: ReactNode; entry?: boolean }) {
   const { state, retry } = useSession(entry ? "entry" : "guest");
-  // Public forms must not depend on a successful session lookup.
+  // Wait for session validation before rendering guest content; preserve outage fallback.
   // The protected chats route still verifies the cookie before revealing data.
-  if (!entry || state.kind === "anonymous") return <>{children}</>;
+  if (state.kind === "anonymous" || (!entry && state.kind === "error")) return <>{children}</>;
   return (
     <AuthFrame>
       {state.kind === "error" ? <>
