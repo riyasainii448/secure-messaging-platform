@@ -140,7 +140,7 @@ export function ConversationWorkspace({ profile: initialProfile }: { profile: Pr
   function contactPresence(user:PublicUser) {
     if(live.state!=="connected")return "Presence unavailable";
     if(live.online.has(user.id))return "Online";
-    return user.last_seen_at ? `Last seen ${new Date(user.last_seen_at).toLocaleString()}` : "Offline";
+    return user.last_seen_at ? `Last seen ${new Date(user.last_seen_at).toLocaleString()}` : "Presence unknown";
   }
   function openDirect(person: PublicUser) {
     void act(async () => {
