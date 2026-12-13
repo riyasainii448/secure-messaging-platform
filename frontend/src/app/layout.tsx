@@ -3,7 +3,7 @@ import "./globals.css";
 import { ThemeProvider } from "@/lib/theme";
 
 export const metadata: Metadata = {
-  title: "Secure Messaging Platform",
+  title: "Pingnal",
   description: "Stay close with real-time conversations and groups.",
 };
 

@@ -3,6 +3,8 @@ import { expect, test } from "@playwright/test";
 test("public landing is independent of backend and provides real navigation", async ({ page }, info) => {
   await page.route("**/api/auth/me", route=>route.abort());
   await page.goto("/");
+  await expect(page).toHaveTitle(/Pingnal/);
+  await expect(page.getByRole("link",{name:"Pingnal home",exact:true})).toBeVisible();
   await expect(page.getByRole("heading", { level:1 })).toHaveText(/Stay close.*Keep talking/);
   await expect(page.getByRole("heading", {name:"Start a conversation today."})).toBeVisible();
   await expect(page.getByText("Security note.", {exact:true})).toBeVisible();

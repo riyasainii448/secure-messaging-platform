@@ -1,8 +1,8 @@
-# Secure Messaging Platform
+# Pingnal — Secure Messaging Platform
 
 An original, functional messaging platform for the Scaler SDE Full-Stack assignment.
 
-**Status:** Pre-deployment quoted replies and workflow acceptance: 172/172 backend and 49/49 Chrome browser tests passed locally. New and returning sign-in, live direct/group messaging, typing dots, receipts, reactions, group admin, quote persistence and membership redaction verified. ESLint, TypeScript, production build and Ruff passed. [Previous hosted CI](https://github.com/riyasainii448/secure-messaging-platform/actions/runs/49039457950) succeeded. Public deployment remains pending.
+**Status:** File attachments and camera capture: [hosted CI #7](https://github.com/riyasainii448/secure-messaging-platform/actions/runs/49083808414) passed 179 backend and 49 browser tests, including actual file delivery/download and synthetic camera capture, Docker startup, WebSockets and restart persistence. Pingnal branding refinement has its own CI run. Public deployment remains pending.
 
 ## Requirements
 - Node.js 20.9+ (22 available in the execution environment)

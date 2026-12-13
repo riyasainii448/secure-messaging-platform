@@ -14,8 +14,8 @@ export function ProjectMark() {
 export function AuthFrame({ children }: { children: ReactNode }) {
   return (
     <main className="auth-shell">
-      <aside className="identity-panel" aria-label="About Secure Messaging">
-        <Link href="/" className="identity-brand" aria-label="Return to homepage"><ProjectMark /><span>Secure Messaging<br />Platform</span></Link>
+      <aside className="identity-panel" aria-label="About Pingnal">
+        <Link href="/" className="identity-brand" aria-label="Return to homepage"><ProjectMark /><span>Pingnal</span></Link>
         <div className="identity-content">
           <div className="message-art" aria-hidden="true">
             <div className="art-card art-card-first"><span className="art-avatar">A</span><div><strong>Hey, are you free later?</strong><small>11:42 AM</small></div></div>
@@ -29,8 +29,8 @@ export function AuthFrame({ children }: { children: ReactNode }) {
       </aside>
       <section className="auth-side">
         <div className="auth-content">
-          <Link href="/" className="mobile-brand" aria-label="Return to homepage"><ProjectMark /><span>Secure Messaging Platform</span></Link>
-          <Link href="/" className="desktop-brand" aria-label="Return to homepage"><ProjectMark /><span>Secure Messaging Platform</span></Link>
+          <Link href="/" className="mobile-brand" aria-label="Return to homepage"><ProjectMark /><span>Pingnal</span></Link>
+          <Link href="/" className="desktop-brand" aria-label="Return to homepage"><ProjectMark /><span>Pingnal</span></Link>
           {children}
           <p className="mobile-warning"><ShieldAlert size={16} aria-hidden="true" /> Verification uses a fixed code. Messages are not end-to-end encrypted.</p>
         </div>

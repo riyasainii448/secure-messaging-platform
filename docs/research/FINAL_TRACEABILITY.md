@@ -18,9 +18,9 @@ Based on all four pages of the Scaler SDE full-stack assignment and the supplied
 | Emoji reactions and dark mode | P1 user preference, optional assignment bonus | reaction picker/chips, system/light/dark | reaction rows and live notifications; local theme | two-user/appearance browser |
 | Responsive desktop/tablet/mobile | P1 user preference, optional assignment bonus | original responsive layout; 320px minimum | same APIs | browser widths |
 | Reply-to / quoted messages | P2 bonus | implemented | persistent reference, authorization and redaction | live and API tests |
-| Attachments and camera capture | P2 bonus | implemented | persistent protected binary storage | validation pending CI |
+| Attachments and camera capture | P2 bonus | implemented | persistent protected binary storage | hosted CI #7 passed, synthetic camera |
 | Disappearing messages, wider shortcuts | P2 | deferred | deferred | not claimed |
-| SQLite schema with relationships and sample data | P0 | fictional demo accounts | eight tables and migration | migration, integrity, seed/restart tests |
+| SQLite schema with relationships and sample data | P0 | fictional demo accounts | nine tables and migrations | migration, integrity, seed/restart tests |
 | Public source repository | P0 | frontend directory | backend directory | verified repository public and commit |
 | README, API, database, architecture | P0 | documented | documented | review and diagrams |
 | Hosted working URL | P0 submission | deployment candidate only | configured persistent stack | pending separate Phase 9 approval and hosted smoke |

@@ -171,7 +171,7 @@ export function ConversationWorkspace({ profile: initialProfile }: { profile: Pr
         <button type="button" aria-label="Settings" title="Settings" onClick={()=>setGroupDialog("settings")}><Settings size={23} aria-hidden="true"/><span>Settings</span></button>
       </nav>
       <aside className="conversation-sidebar" aria-label="Conversation workspace">
-        <header className="sidebar-header"><div><h1>{tab === "chats" ? "Chats" : "Contacts"}</h1></div>
+        <header className="sidebar-header"><div><p className="workspace-kicker">Pingnal</p><h1>{tab === "chats" ? "Chats" : "Contacts"}</h1></div>
           <div className="sidebar-actions"><button className="workspace-icon" type="button" aria-label="New group" title="New group" onClick={()=>setGroupDialog("create")}><UsersRound size={23} aria-hidden="true"/></button><button className="workspace-icon" type="button" aria-label="New chat" title="New chat" onClick={newChat}><MessageSquarePlus size={21} aria-hidden="true" /></button></div>
         </header>
         <div className="workspace-search"><Search size={18} aria-hidden="true" />

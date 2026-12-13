@@ -6,7 +6,7 @@ import { PublicHeader, PlantBanner, PublicFooter } from "@/components/public/pub
 import styles from "./landing.module.css";
 
 export const metadata: Metadata = {
-  title: "Secure Messaging Platform | Stay in the conversation",
+  title: "Pingnal | Stay in the conversation",
   description: "An original, responsive messaging platform with direct chats, group conversations, live delivery and reactions.",
 };
 

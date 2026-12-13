@@ -187,3 +187,7 @@ Batch 1A created the scaffold. Batch 1B installed local dependencies and generat
 
 ### File attachments and camera capture
 Added migration 0003, bounded persistent attachments, authorized download and image preview, paperclip, optional caption, camera capture/preview/cancel and device picker fallback. File payloads are not distributed over WebSocket; metadata is. No new dependency or hosting cost. Targeted message/migration/reply checks (22) passed and initial attachment live and validation checks passed; oversized test fixture name corrected. Full verification delegated to existing CI because local process output was blocked by an external telemetry safety check. No deployment.
+
+- Hosted CI #7 verified 179/179 backend, 49/49 Chromium tests, lint, build, Compose, gateway, DB/WebSocket and backend restart persistence. Synthetic camera capture and live file download passed; physical camera not exercised.
+### Pingnal branding
+User selected Pingnal as the application name. Updated public and signed-in branding, auth frames, browser titles, API title and original favicon. Repo slug, data and technical environment names unchanged. New branding assertion in landing regression; separate CI run pending.

@@ -19,7 +19,7 @@ from app.db.session import get_db_session
 
 SCHEMA_REVISION = "0003"
 
-app = FastAPI(title="Secure Messaging Platform", version="0.1.0")
+app = FastAPI(title="Pingnal", version="0.1.0")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=get_settings().allowed_origins,
