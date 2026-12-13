@@ -194,3 +194,6 @@ User selected Pingnal as the application name. Updated public and signed-in bran
 
 ### Final dashboard and onboarding refinement
 Public reference research and user description informed private Note to Self, dark workspace default, light auth/public transition, mobile profile, empty dashboard shortcuts, overflow menu, grouped attachment actions and emoji composer; permitted placeholders labeled. Private ZIP materialization failed; no screenshot visual comparison claimed. No new dependency, migration, or screenshot-blocking feature. Backend Ruff passed; hosted full regression pending.
+
+### Mobile welcome and desktop inbox refinement
+Individual reference OCR and user descriptions informed a quieter desktop inbox and mobile welcome shortcuts for groups, invitations and stories. Mobile Calls and Stories are explicitly unavailable; invitations surface the current app address. No private screenshot was copied into source. TypeScript and targeted ESLint passed; hosted browser regression remains pending.

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ChevronRight, LogOut, MessageCircle, MessageSquarePlus, Search, Settings, UsersRound, UserPlus, Users, X, Info, MoreHorizontal, MessageCirclePlus, NotebookPen, Ellipsis, Archive, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ChevronRight, LogOut, MessageCircle, MessageSquarePlus, Search, Settings, UsersRound, UserPlus, Users, X, Info, MoreHorizontal, MessageCirclePlus, NotebookPen, Ellipsis, Archive, Phone, Sparkles, Share2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Avatar } from "@/components/auth/fields";
 import { SettingsDialog } from "./settings-dialog";
@@ -44,7 +44,7 @@ export function ConversationWorkspace({ profile: initialProfile }: { profile: Pr
   const [notice, setNotice] = useState("");
   const [actionError, setActionError] = useState("");
   const [busy, setBusy] = useState(false);
-  const [groupDialog,setGroupDialog]=useState<"create"|"details"|"settings"|"contact"|null>(null);
+  const [groupDialog,setGroupDialog]=useState<"create"|"details"|"settings"|"contact"|"calls"|"invite"|"stories"|null>(null);
   const [groupVersion,setGroupVersion]=useState(0);
   const lock = useRef(false);
   const input = useRef<HTMLInputElement>(null);
@@ -175,6 +175,7 @@ export function ConversationWorkspace({ profile: initialProfile }: { profile: Pr
         <button type="button" className="rail-profile" aria-label="Open profile settings" title="Profile settings" onClick={()=>setGroupDialog("settings")}><Avatar name={profile.display_name} path={profile.avatar_url} size={38}/></button>
         <button type="button" aria-pressed={tab === "chats"} title="Chats" onClick={() => switchTab("chats")}><MessageCircle size={23} aria-hidden="true" /><span>Chats</span></button>
         <button type="button" aria-pressed={tab === "contacts"} title="Contacts" onClick={() => switchTab("contacts")}><Users size={23} aria-hidden="true" /><span>Contacts</span></button>
+        <button className="mobile-calls" type="button" aria-label="Calls" title="Calls" onClick={()=>setGroupDialog("calls")}><Phone size={23} aria-hidden="true"/><span>Calls</span></button>
         <button type="button" aria-label="Settings" title="Settings" onClick={()=>setGroupDialog("settings")}><Settings size={23} aria-hidden="true"/><span>Settings</span></button>
       </nav>
       <aside className="conversation-sidebar" aria-label="Conversation workspace">
@@ -195,7 +196,7 @@ export function ConversationWorkspace({ profile: initialProfile }: { profile: Pr
                 <span className="conversation-avatar-wrap"><ConversationAvatar item={item} />{item.type==="direct"&&item.direct_peer&&live.state==="connected"&&live.online.has(item.direct_peer.id)&&<span className="presence-dot" aria-label="Online"/>}</span><span className="conversation-copy"><strong>{title(item)}</strong><small>{item.last_message?.body ?? "No messages yet"}</small></span>
                 <span className="conversation-meta"><time>{timestamp(item.updated_at)}</time>{item.unread_count > 0 && <span className="unread-badge" aria-label={`${item.unread_count} unread messages`}>{item.unread_count}</span>}</span>
               </button>
-            </li>)}</ul> : <div className="workspace-feedback"><p>{unreadOnly?"No unread conversations.":query ? "No matching conversations." : "No conversations yet."}</p>{!query&&!unreadOnly&&<div className="welcome-blocks"><button type="button" onClick={newChat}><MessageSquarePlus size={22}/><span>Start a chat<small>Find someone to message</small></span></button><button type="button" onClick={openSelf}><NotebookPen size={22}/><span>Note to Self<small>Save a thought or file</small></span></button><div><ShieldCheck size={22}/><span>Your profile<small>Tap your avatar to personalize</small></span></div></div>}{query&&"note to self".includes(query.toLowerCase())&&<button type="button" onClick={openSelf}>Open Note to Self</button>}</div>
+            </li>)}</ul> : <div className="workspace-feedback"><p>{unreadOnly?"No unread conversations.":query ? "No matching conversations." : "No conversations yet."}</p>{!query&&!unreadOnly&&<><p className="empty-list-hint">Recent chats will appear here.</p><div className="welcome-blocks"><button type="button" onClick={newChat}><MessageSquarePlus size={22}/><span>Start a chat<small>Find someone to message</small></span></button><button type="button" onClick={openSelf}><NotebookPen size={22}/><span>Note to Self<small>Save a thought or file</small></span></button><button className="mobile-welcome-extra" type="button" aria-label="Start a new group from welcome" onClick={()=>setGroupDialog("create")}><UsersRound size={22}/><span>New group<small>Bring everyone together</small></span></button><button className="mobile-welcome-extra" type="button" onClick={()=>setGroupDialog("invite")}><Share2 size={22}/><span>Invite friends<small>Share Pingnal</small></span></button><button className="mobile-welcome-extra" type="button" onClick={()=>setGroupDialog("stories")}><Sparkles size={22}/><span>Stories<small>Coming soon</small></span></button></div></>}{query&&"note to self".includes(query.toLowerCase())&&<button type="button" onClick={openSelf}>Open Note to Self</button>}</div>
           )}
           {!loading && !loadError && tab === "contacts" && <>
             {(!query||"note to self".includes(query.toLowerCase()))&&<button type="button" className="self-shortcut" onClick={openSelf}><span className="group-avatar self-avatar"><NotebookPen size={21}/></span><span><strong>Note to Self</strong><small>Save messages and files</small></span><ChevronRight size={17}/></button>}
@@ -236,6 +237,7 @@ export function ConversationWorkspace({ profile: initialProfile }: { profile: Pr
         <div className="detail-card"><h3>Privacy</h3><p>Messages are not end-to-end encrypted.</p></div>
         <button type="button" className="workspace-small-button group-primary" onClick={()=>setGroupDialog(null)}>Back to chat</button>
       </Modal>}
+      {(groupDialog==="calls"||groupDialog==="stories"||groupDialog==="invite")&&<Modal title={groupDialog==="calls"?"Calls":groupDialog==="stories"?"Stories":"Invite friends"} closeLabel="Close quick action" busy={false} onClose={()=>setGroupDialog(null)}><div className="detail-card"><h3>{groupDialog==="invite"?"Share Pingnal":"Coming soon"}</h3><p>{groupDialog==="invite"?"Send this page address to a friend yourself. They can create an account and find you.":groupDialog==="calls"?"Voice and video calling is not available yet.":"Stories are not available yet."}</p>{groupDialog==="invite"&&<label>Invitation address<input readOnly value={typeof window!=="undefined"?window.location.origin:""} onFocus={e=>e.currentTarget.select()}/></label>}</div></Modal>}
       {groupDialog==="settings"&&<SettingsDialog profile={profile} onSaved={setProfile} onClose={()=>setGroupDialog(null)}/>}
       {groupDialog==="create"&&<CreateGroup onClose={()=>setGroupDialog(null)} onCreated={row=>{setGroupDialog(null);if(tab!=="chats"||query)setLoading(true);setTab("chats");setQuery("");setSelected(row);setRevision(n=>n+1)}}/>}
       {groupDialog==="details"&&selected?.type==="group"&&<GroupDetails key={selected.id} conversation={selected} ownerId={profile.id} version={groupVersion} onClose={()=>setGroupDialog(null)} onChanged={row=>{if(row)setSelected(row);else void refreshSelected(selected.id);setRevision(n=>n+1)}} onLeft={()=>{setGroupDialog(null);setSelected(null);setRevision(n=>n+1);setNotice("You left the group.")}}/>}
