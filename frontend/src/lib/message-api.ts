@@ -1,3 +1,4 @@
+import { apiBase } from "./api-base";
 import { AuthError } from "./auth-api";
 import { request } from "./directory-api";
 
@@ -10,15 +11,14 @@ export interface Message {
   client_message_id: string; body: string; created_at: number; status: MessageStatus; reactions: Reaction[]; reply_to?: Reply | null; reply_unavailable?: boolean; attachment?: Attachment | null;
 }
 export interface MessagePage { messages: Message[]; next_before_id: number | null; has_more: boolean }
-const BASE = (process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8000/api").replace(/\/+$/, "");
-export const attachmentUrl=(cid:number,mid:number,inline=false)=>`${BASE}/conversations/${cid}/attachments/${mid}${inline?"?inline=true":""}`;
+export const attachmentUrl=(cid:number,mid:number,inline=false)=>`${apiBase()}/conversations/${cid}/attachments/${mid}${inline?"?inline=true":""}`;
 export const MAX_ATTACHMENT=5*1024*1024;
 export const messageApi = {
   upload: async (id:number,file:File,caption:string,clientId:string,replyToId:number|null):Promise<Message>=>{
     const controller=new AbortController();
     const timer=setTimeout(()=>controller.abort(),45000);
     try{
-      const response=await fetch(`${BASE}/conversations/${id}/attachments`,{
+      const response=await fetch(`${apiBase()}/conversations/${id}/attachments`,{
         method:"POST",credentials:"include",cache:"no-store",signal:controller.signal,
         headers:{"Content-Type":"application/octet-stream","X-Attachment-Metadata":encodeURIComponent(JSON.stringify({filename:file.name,caption,client_message_id:clientId,reply_to_id:replyToId}))},
         body:file

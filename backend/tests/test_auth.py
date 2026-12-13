@@ -366,3 +366,36 @@ def test_rate_limiter_bounded_and_expires(monkeypatch):
     now[0] += 11
     assert limiter.allow("c")
     assert limiter.allow("a")
+
+
+@pytest.mark.parametrize("origin", ["http://localhost:3001", "http://127.0.0.1:3000"])
+async def test_local_fallback_registration_preflight_and_login(auth_api, origin):
+    client, _, settings, _ = auth_api
+    settings.app_env = "development"
+    client.headers["Origin"] = origin
+    preflight = await client.options(
+        "/api/auth/register",
+        headers={
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "content-type",
+        },
+    )
+    assert preflight.status_code == 200, preflight.text
+    assert preflight.headers["access-control-allow-origin"] == origin
+    created = await register(client, phone_number="+12025550110")
+    assert created.status_code == 201, created.text
+    assert created.headers["access-control-allow-origin"] == origin
+    assert (await client.get("/api/auth/me")).status_code == 200
+    assert (await client.post("/api/auth/logout")).status_code == 204
+    assert (await login(client, username=None, phone_number="+12025550110")).status_code == 200
+
+
+def test_local_origin_fallback_does_not_apply_in_production_or_custom_config():
+    default = ["http://localhost:3000"]
+    for env in ("test", "production"):
+        assert Settings(_env_file=None, app_env=env, allowed_origins=default).browser_origins == default
+    custom = ["https://example.test"]
+    assert Settings(_env_file=None, app_env="development", allowed_origins=custom).browser_origins == custom
+    dev = Settings(_env_file=None, app_env="development", allowed_origins=default)
+    assert "https://untrusted.example" not in dev.browser_origins
+    assert "http://localhost:4000" not in dev.browser_origins

@@ -1,3 +1,4 @@
+import { apiBase } from "./api-base";
 export interface Profile {
   id: number;
   username: string | null;
@@ -26,7 +27,6 @@ export class AuthError extends Error {
   }
 }
 
-const BASE = (process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8000/api").replace(/\/+$/, "");
 
 async function request<T>(path: string, body?: LoginPayload | RegisterPayload, signal?: AbortSignal): Promise<T> {
   let response: Response;
@@ -36,7 +36,7 @@ async function request<T>(path: string, body?: LoginPayload | RegisterPayload, s
   if (signal?.aborted) controller.abort();
   const timeout = setTimeout(() => controller.abort(), 12000);
   try {
-    response = await fetch(`${BASE}/auth/${path}`, {
+    response = await fetch(`${apiBase()}/auth/${path}`, {
       method: body !== undefined || path === "logout" ? "POST" : "GET",
       credentials: "include",
       cache: "no-store",
@@ -46,7 +46,7 @@ async function request<T>(path: string, body?: LoginPayload | RegisterPayload, s
     });
   } catch (error) {
     if (signal?.aborted) throw error;
-    throw new AuthError(0, "Could not reach the server. Check your connection and retry.");
+    throw new AuthError(0, "Could not reach the server. Check that the backend is running and the app is opened at localhost or its configured address.");
   } finally {
     clearTimeout(timeout);
     signal?.removeEventListener("abort", forwardAbort);

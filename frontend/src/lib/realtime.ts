@@ -1,4 +1,5 @@
 "use client";
+import { apiBase } from "./api-base";
 import { useEffect, useRef, useState, useCallback } from "react";
 import { messageApi, type Message, type MessageStatus, type Reaction } from "./message-api";
 
@@ -15,7 +16,7 @@ export type LiveEvent =
 export type LiveConnection = ReturnType<typeof useRealtime>;
 
 function endpoint(){
-  const base=(process.env.NEXT_PUBLIC_API_BASE??"http://localhost:8000/api").replace(/\/+$/, "");
+  const base=apiBase();
   const url=new URL(base,window.location.origin);
   url.protocol=url.protocol==="https:"?"wss:":"ws:";
   url.pathname=url.pathname.replace(/\/api$/, "")+"/ws";

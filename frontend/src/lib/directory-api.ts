@@ -1,3 +1,4 @@
+import { apiBase } from "./api-base";
 import { AuthError } from "./auth-api";
 
 export interface PublicUser {
@@ -14,7 +15,6 @@ export interface Conversation {
   updated_at: number; member_count: number; joined_at: number; direct_peer: PublicUser | null;
   last_message: MessagePreview | null; unread_count: number; is_self?: boolean;
 }
-const BASE = (process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8000/api").replace(/\/+$/, "");
 
 export async function request<T>(path: string, method = "GET", body?: object, signal?: AbortSignal): Promise<T> {
   const controller = new AbortController();
@@ -23,7 +23,7 @@ export async function request<T>(path: string, method = "GET", body?: object, si
   if (signal?.aborted) cancel();
   const timer = setTimeout(cancel, 12000);
   try {
-    const response = await fetch(`${BASE}${path}`, {
+    const response = await fetch(`${apiBase()}${path}`, {
       method, credentials: "include", cache: "no-store", signal: controller.signal,
       headers: body ? { "Content-Type": "application/json" } : undefined,
       body: body ? JSON.stringify(body) : undefined,

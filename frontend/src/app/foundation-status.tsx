@@ -1,5 +1,6 @@
 "use client";
 
+import { apiBase } from "@/lib/api-base";
 import { useEffect, useState } from "react";
 
 type Status = "checking" | "ready" | "unavailable";
@@ -14,7 +15,7 @@ export default function FoundationStatus() {
     async function check() {
       try {
         const base = new URL(
-          process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8000/api",
+          apiBase(),
           window.location.origin,
         );
         const response = await fetch(new URL("/health", base), {

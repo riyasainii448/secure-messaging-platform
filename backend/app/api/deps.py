@@ -32,7 +32,7 @@ async def require_trusted_origin(request: Request, settings: AppSettings) -> Non
         # Allows command-line clients to perform unauthenticated demo login/register.
         return
     same_origin = f"{request.url.scheme}://{request.url.netloc}"
-    if not origin or origin == "null" or origin not in {*settings.allowed_origins, same_origin}:
+    if not origin or origin == "null" or origin not in {*settings.browser_origins, same_origin}:
         raise HTTPException(
             status_code=403,
             detail="Untrusted request origin",

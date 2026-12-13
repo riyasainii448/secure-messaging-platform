@@ -200,3 +200,6 @@ Individual reference OCR and user descriptions informed a quieter desktop inbox 
 
 ### Authentication navigation recovery
 Guarded server-rendered login and registration controls until hydration, prevented native GET form fallback, enlarged identifier/avatar radio click targets, and accepted Indian local mobile input alongside international numbers. Added no-JavaScript and same-document navigation regressions. Production build passed; local browser runner could not bind port 3000, hosted acceptance pending.
+
+### Local registration preflight recovery
+User screenshots showed failed OPTIONS registration requests. Default development origin compatibility now includes bounded loopback frontend fallback ports, shared by CORS, write-origin and WebSocket checks. Client API resolves the same browser loopback hostname for authentication, messaging, attachments and WebSockets; no wildcard origins or production changes. Added preflight/registration/login and client alias regressions.

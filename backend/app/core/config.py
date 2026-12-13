@@ -19,6 +19,20 @@ class Settings(BaseSettings):
     session_ttl_seconds: int = Field(default=604800, gt=0)
     max_message_length: int = Field(default=4000, gt=0)
 
+    @property
+    def browser_origins(self) -> list[str]:
+        """Recognize local Next.js fallback ports only with the stock dev configuration."""
+        if (
+            self.app_env.lower() == "development"
+            and self.allowed_origins == ["http://localhost:3000"]
+        ):
+            return [
+                f"http://{host}:{port}"
+                for host in ("localhost", "127.0.0.1")
+                for port in range(3000, 3010)
+            ]
+        return self.allowed_origins
+
 
 @lru_cache
 def get_settings() -> Settings:

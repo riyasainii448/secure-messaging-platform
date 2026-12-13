@@ -102,7 +102,7 @@ class SocketSend(MessageCreate):
 async def socket(ws: WebSocket, settings: AppSettings):
     origin = ws.headers.get("origin")
     same_origin = f"{'https' if ws.url.scheme == 'wss' else 'http'}://{ws.url.netloc}"
-    if not origin or origin not in {*settings.allowed_origins, same_origin}:
+    if not origin or origin not in {*settings.browser_origins, same_origin}:
         await ws.close(code=1008)
         return
     factory = get_session_factory()

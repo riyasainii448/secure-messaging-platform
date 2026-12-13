@@ -22,7 +22,7 @@ SCHEMA_REVISION = "0003"
 app = FastAPI(title="Pingnal", version="0.1.0")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=get_settings().allowed_origins,
+    allow_origins=get_settings().browser_origins,
     allow_credentials=True,
     allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
     allow_headers=["Content-Type", "X-CSRF-Token", "X-Attachment-Metadata"],

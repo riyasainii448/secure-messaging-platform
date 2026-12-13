@@ -11,7 +11,7 @@ async function contract(page: Page, options: ContractOptions = {}) {
   await page.route("**/api/auth/**", async (route) => {
     const url = new URL(route.request().url());
     const path = url.pathname.split("/").at(-1)!;
-    const headers = { "access-control-allow-origin": (process.env.TEST_BASE_URL ?? "http://localhost:3000"),
+    const headers = { "access-control-allow-origin": route.request().headers()["origin"] ?? (process.env.TEST_BASE_URL ?? "http://localhost:3000"),
       "access-control-allow-credentials": "true", "access-control-allow-methods": "GET,POST,OPTIONS",
       "access-control-allow-headers": "content-type", "access-control-expose-headers":"retry-after" };
     if (route.request().method() === "OPTIONS") { await route.fulfill({ status: 204, headers }); return; }
@@ -298,4 +298,16 @@ test("server-rendered auth form cannot submit before hydration",async({browser})
     await expect(page.getByRole("button",{name:"Sign in",exact:true})).toBeDisabled();
     await expect(page.getByRole("textbox",{name:"Username",exact:true})).toBeDisabled();
   }finally{await context.close()}
+});
+
+
+test("loopback alias keeps auth API on the browser hostname", async ({page})=>{
+  await contract(page);
+  const url=new URL(process.env.TEST_BASE_URL ?? "http://localhost:3000");
+  url.hostname="127.0.0.1";
+  await page.goto(new URL("/login",url).href);
+  await fillUsername(page,"demo_alice");
+  const request=page.waitForRequest(r=>r.url().endsWith("/api/auth/login")&&r.method()==="POST");
+  await page.getByRole("button",{name:"Sign in",exact:true}).click();
+  expect(new URL((await request).url()).hostname).toBe("127.0.0.1");
 });

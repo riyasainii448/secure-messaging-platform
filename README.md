@@ -112,3 +112,6 @@ Note to Self is available from New chat or the overflow menu; notes use the same
 
 ### If the local development UI seems to reload
 For a production-like preview, stop the frontend and run `npm run build` followed by `npm start` from frontend. Keep the backend running. Forms remain disabled until JavaScript is ready, preventing native reloads; use +country-code international numbers or a ten-digit Indian mobile number. If JavaScript fails to load, check browser developer console and ensure localhost is consistent across frontend and API.
+
+### Local registration connection errors
+The stock development configuration accepts localhost and 127.0.0.1 on ports 3000–3009, including Next.js fallback ports. HTTP API and WebSocket clients match the browser loopback hostname. A custom ALLOWED_ORIGINS list and production settings remain exact. Restart both services after updating. Open http://localhost:3000; if the port is occupied, stop your own other frontend or use the URL printed by Next.js.
