@@ -9,6 +9,5 @@ COPY alembic ./alembic
 COPY app ./app
 COPY scripts ./scripts
 RUN mkdir -p /app/data && chown -R app:app /app/data
-USER app
 EXPOSE 8000
-CMD ["sh","-c","python -m scripts.bootstrap && exec python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 1 --no-access-log --proxy-headers --forwarded-allow-ips='*' --ws-max-size 16384"]
+CMD ["python","-m","scripts.container_start"]
