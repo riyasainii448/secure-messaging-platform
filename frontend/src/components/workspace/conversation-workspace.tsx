@@ -33,7 +33,7 @@ export function ConversationWorkspace({ profile: initialProfile }: { profile: Pr
   const [tab, setTab] = useState<"chats" | "contacts">("chats");
   const [query, setQuery] = useState("");
   const [unreadOnly,setUnreadOnly]=useState(false);
-  const [toast,setToast]=useState<{text:string;id:number}|null>(null);
+  const [toast,setToast]=useState<{text:string;id:number;conversationId:number}|null>(null);
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [results, setResults] = useState<PublicUser[]>([]);
@@ -54,13 +54,15 @@ export function ConversationWorkspace({ profile: initialProfile }: { profile: Pr
       setRevision(n=>n+1);
       if(message.sender_id!==profile.id){
         void messageApi.receipts(message.conversation_id,[message.id],"delivered").catch(()=>{});
-        if(selected?.id!==message.conversation_id&&document.visibilityState==="visible")setToast({text:`New message from ${message.sender_name}`,id:message.id});
+        if(selected?.id!==message.conversation_id&&document.visibilityState==="visible")setToast({text:`New message from ${message.sender_name}`,id:message.id,conversationId:message.conversation_id});
       }
     } else if(event.type === "receipt.updated" && event.payload.recipient_id === profile.id && event.payload.status === "read") {
       setRevision(n=>n+1);
     } else if(event.type === "presence.updated" && !event.payload.online) {
       const {user_id,last_seen_at}=event.payload;
       setSelected(current=>current?.direct_peer?.id===user_id?{...current,direct_peer:{...current.direct_peer,last_seen_at}}:current);
+      setContacts(current=>current.map(contact=>contact.user.id===user_id?{...contact,user:{...contact.user,last_seen_at}}:contact));
+      setResults(current=>current.map(user=>user.id===user_id?{...user,last_seen_at}:user));
     } else if(event.type === "profile.updated") {
       setRevision(n=>n+1);
       if(event.payload.user_id===profile.id)void authApi.me().then(setProfile).catch(()=>{});
@@ -129,16 +131,27 @@ export function ConversationWorkspace({ profile: initialProfile }: { profile: Pr
       else setActionError(error instanceof Error ? error.message : "Action failed. Please retry.");
     } finally { lock.current = false; setBusy(false); }
   }
+  function openNotification(conversationId:number) {
+    void act(async () => {
+      const item = await directoryApi.conversation(conversationId);
+      setTab("chats"); setQuery(""); setUnreadOnly(false); setSelected(item); setToast(null); setRevision(n=>n+1);
+    });
+  }
+  function contactPresence(user:PublicUser) {
+    if(live.state!=="connected")return "Presence unavailable";
+    if(live.online.has(user.id))return "Online";
+    return user.last_seen_at ? `Last seen ${new Date(user.last_seen_at).toLocaleString()}` : "Offline";
+  }
   function openDirect(person: PublicUser) {
     void act(async () => {
       const item = await directoryApi.direct(person.id);
-      setLoading(true); setTab("chats"); setQuery(""); setSelected(item); setRevision((value) => value + 1);
+      setLoading(true); setTab("chats"); setQuery(""); setUnreadOnly(false); setSelected(item); setRevision((value) => value + 1);
     });
   }
   function openSelf(){
     void act(async()=>{
       const item=await directoryApi.self();
-      setLoading(true);setTab("chats");setQuery("");setSelected(item);setRevision(n=>n+1);
+      setLoading(true);setTab("chats");setQuery("");setUnreadOnly(false);setSelected(item);setRevision(n=>n+1);
     });
   }
   function selectConversation(item: Conversation) {
@@ -202,7 +215,7 @@ export function ConversationWorkspace({ profile: initialProfile }: { profile: Pr
             {(!query||"note to self".includes(query.toLowerCase()))&&<button type="button" className="self-shortcut" onClick={openSelf}><span className="group-avatar self-avatar"><NotebookPen size={21}/></span><span><strong>Note to Self</strong><small>Save messages and files</small></span><ChevronRight size={17}/></button>}
             <h2 className="list-section-label">Your contacts</h2>
             {contacts.length ? <ul aria-label="Your contacts">{contacts.map(({ user }) => <li className="contact-row" key={user.id}>
-              <Avatar name={user.display_name} path={user.avatar_url} size={42} /><span className="conversation-copy"><strong>{user.display_name}</strong><small>{user.username ? `@${user.username}` : "Contact"}</small></span>
+              <Avatar name={user.display_name} path={user.avatar_url} size={42} /><span className="conversation-copy"><strong>{user.display_name}</strong><small>{user.username ? `@${user.username}` : "Contact"}</small><small className="last-seen" title={contactPresence(user)}>{contactPresence(user)}</small></span>
               <button className="workspace-small-button" type="button" disabled={busy} aria-label={`Chat with ${user.display_name}`} onClick={() => openDirect(user)}>Chat</button>
               <button className="workspace-icon" type="button" disabled={busy} aria-label={`Remove ${user.display_name}`} title="Remove contact" onClick={() => remove(user)}><X size={17} aria-hidden="true" /></button>
             </li>)}</ul> : <p className="workspace-feedback">No matching contacts.</p>}
@@ -230,7 +243,7 @@ export function ConversationWorkspace({ profile: initialProfile }: { profile: Pr
         </> : <div className="conversation-empty"><div className="empty-conversation-art" aria-hidden="true"><span className="empty-orbit"/><span className="empty-message one"><MessageCircle size={54} strokeWidth={1.5}/></span><span className="empty-message two"><MessageCirclePlus size={32} strokeWidth={1.7}/></span><span className="empty-sparkle">✦</span></div><h2>Select a conversation</h2><p>Pick up where you left off or say hello to someone new.</p><button type="button" className="workspace-small-button empty-start" onClick={newChat}>Find a contact <ChevronRight size={16} aria-hidden="true" /></button></div>}
         <div className="workspace-disclaimer">Messages are not end-to-end encrypted.</div>
       </section>
-      {toast&&<aside className="workspace-toast" role="status"><span>{toast.text}</span><button type="button" aria-label="Dismiss notification" onClick={()=>setToast(null)}><X size={18}/></button></aside>}
+      {toast&&<aside className="workspace-toast" role="status"><span>{toast.text}</span><button type="button" disabled={busy} onClick={()=>openNotification(toast.conversationId)}>Open chat</button><button type="button" aria-label="Dismiss notification" onClick={()=>setToast(null)}><X size={18}/></button></aside>}
       {groupDialog==="contact"&&selected?.direct_peer&&<Modal title="Conversation details" closeLabel="Close conversation details" onClose={()=>setGroupDialog(null)} busy={busy}>
         <div className="detail-profile"><Avatar name={selected.direct_peer.display_name} path={selected.direct_peer.avatar_url} size={76}/><h3>{selected.direct_peer.display_name}</h3>{selected.direct_peer.username&&<p>@{selected.direct_peer.username}</p>}</div>
         <div className="detail-card"><h3>Conversation</h3><p>{live.state==="connected"?(live.online.has(selected.direct_peer.id)?"Online":"Offline"):"Connection status unavailable"}</p>{selected.direct_peer.last_seen_at&&!live.online.has(selected.direct_peer.id)&&<p>Last seen {new Date(selected.direct_peer.last_seen_at).toLocaleString()}</p>}</div>
@@ -239,7 +252,7 @@ export function ConversationWorkspace({ profile: initialProfile }: { profile: Pr
       </Modal>}
       {(groupDialog==="calls"||groupDialog==="stories"||groupDialog==="invite")&&<Modal title={groupDialog==="calls"?"Calls":groupDialog==="stories"?"Stories":"Invite friends"} closeLabel="Close quick action" busy={false} onClose={()=>setGroupDialog(null)}><div className="detail-card"><h3>{groupDialog==="invite"?"Share Pingnal":"Coming soon"}</h3><p>{groupDialog==="invite"?"Send this page address to a friend yourself. They can create an account and find you.":groupDialog==="calls"?"Voice and video calling is not available yet.":"Stories are not available yet."}</p>{groupDialog==="invite"&&<label>Invitation address<input readOnly value={typeof window!=="undefined"?window.location.origin:""} onFocus={e=>e.currentTarget.select()}/></label>}</div></Modal>}
       {groupDialog==="settings"&&<SettingsDialog profile={profile} onSaved={setProfile} onClose={()=>setGroupDialog(null)}/>}
-      {groupDialog==="create"&&<CreateGroup onClose={()=>setGroupDialog(null)} onCreated={row=>{setGroupDialog(null);if(tab!=="chats"||query)setLoading(true);setTab("chats");setQuery("");setSelected(row);setRevision(n=>n+1)}}/>}
+      {groupDialog==="create"&&<CreateGroup onClose={()=>setGroupDialog(null)} onCreated={row=>{setGroupDialog(null);if(tab!=="chats"||query)setLoading(true);setTab("chats");setQuery("");setUnreadOnly(false);setSelected(row);setRevision(n=>n+1)}}/>}
       {groupDialog==="details"&&selected?.type==="group"&&<GroupDetails key={selected.id} conversation={selected} ownerId={profile.id} version={groupVersion} onClose={()=>setGroupDialog(null)} onChanged={row=>{if(row)setSelected(row);else void refreshSelected(selected.id);setRevision(n=>n+1)}} onLeft={()=>{setGroupDialog(null);setSelected(null);setRevision(n=>n+1);setNotice("You left the group.")}}/>}
     </main>
   );
