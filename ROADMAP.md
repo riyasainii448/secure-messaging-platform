@@ -208,3 +208,6 @@ User screenshots showed failed OPTIONS registration requests. Default developmen
 - Live website deployed on Vercel and API on Railway; authentication routing fix merged after successful CI run 49112182380.
 - Reviewed all five required categories: onboarding/session persistence, contacts and conversation list, direct real-time messages with receipts/typing/persistence, groups and admin membership, and messaging UX with settings placeholders.
 - Added navigation from in-app notifications, contact presence/last-seen where available, and reset unread-only filtering when opening new chats/groups. No database or transport changes. Regression verification runs in existing CI. Disappearing messages remain optional and deferred.
+
+### Profile-only sign out
+Moved sign out from the dashboard footer into the Profile settings section, shared by desktop and mobile profile buttons. The same authenticated logout API revokes the session; failed logout stays in the profile with an error. Updated mocked and real browser logout journeys, including mobile profile navigation. No database, dependency or API changes.

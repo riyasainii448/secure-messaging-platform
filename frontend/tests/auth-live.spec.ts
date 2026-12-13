@@ -28,7 +28,8 @@ test.describe("actual FastAPI authentication journeys", () => {
         await expect(page).toHaveURL(/\/chats$/);
         await expect(page.getByText("@demo_alice")).toBeVisible();
       }
-      await page.getByRole("button", { name: "Sign out" }).click();
+      await page.getByRole("button",{name:"Open profile settings"}).click();
+      await page.getByRole("dialog",{name:"Settings"}).getByRole("button",{name:"Sign out",exact:true}).click();
       await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
       await page.goto("/chats");
       await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
@@ -47,7 +48,8 @@ test.describe("actual FastAPI authentication journeys", () => {
     await expect(page.getByRole("heading",{name:"Chats"})).toBeVisible();
     await page.reload();
     await expect(page.getByText(`@${username}`)).toBeVisible();
-    await page.getByRole("button",{name:"Sign out"}).click();
+    await page.getByRole("button",{name:"Open profile settings"}).click();
+    await page.getByRole("dialog",{name:"Settings"}).getByRole("button",{name:"Sign out",exact:true}).click();
     await expect(page.getByRole("heading",{name:"Sign in"})).toBeVisible();
   });
 
@@ -136,7 +138,8 @@ test.describe("actual FastAPI authentication journeys", () => {
       await expect(photo).toBeVisible();
       await expect.poll(()=>photo.evaluate((el:HTMLImageElement)=>el.naturalWidth)).toBeGreaterThan(0);
       await recipient.screenshot({path:info.outputPath("received-photo.png")});
-      await recipient.getByRole("button",{name:"Sign out"}).click();
+      await recipient.getByRole("button",{name:"Open profile settings"}).click();
+      await recipient.getByRole("dialog",{name:"Settings"}).getByRole("button",{name:"Sign out",exact:true}).click();
       await recipient.getByRole("radio",{name:"Phone number"}).check();
       await recipient.getByRole("textbox",{name:"Phone number",exact:true}).fill(secondPhone);
       await recipient.getByRole("textbox",{name:"Verification code"}).fill(otp);

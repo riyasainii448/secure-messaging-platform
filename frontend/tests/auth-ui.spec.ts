@@ -73,7 +73,9 @@ test("username sign in, session restore, logout and guarded route", async ({ pag
   await expect(page.getByText("Alice Example")).toBeVisible();
   await page.reload();
   await expect(page.getByRole("heading", { name: "Chats" })).toBeVisible();
-  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page.getByRole("button",{name:"Sign out",exact:true})).toHaveCount(0);
+  await page.getByRole("button",{name:"Open profile settings"}).click();
+  await page.getByRole("dialog",{name:"Settings"}).getByRole("region",{name:"Profile settings"}).getByRole("button",{name:"Sign out",exact:true}).click();
   await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
   await page.goto("/chats");
   await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
@@ -185,9 +187,20 @@ test("logout failure does not pretend to sign out",async({page})=>{
   await contract(page,{session:profile(),logoutStatus:503});
   await page.goto("/chats");
   await expect(page.getByRole("heading",{name:"Chats"})).toBeVisible();
-  await page.getByRole("button",{name:"Sign out"}).click();
+  await page.getByRole("button",{name:"Open profile settings"}).click();
+  await page.getByRole("dialog",{name:"Settings"}).getByRole("button",{name:"Sign out",exact:true}).click();
   await expect(page.getByText("The server is unavailable. Please retry.")).toBeVisible();
   await expect(page.getByRole("heading",{name:"Chats"})).toBeVisible();
+});
+test("mobile sign out is available only inside the profile",async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await contract(page,{session:profile()});
+  await page.goto("/chats");
+  await expect(page.getByRole("heading",{name:"Chats"})).toBeVisible();
+  await expect(page.getByRole("button",{name:"Sign out",exact:true})).toHaveCount(0);
+  await page.getByRole("button",{name:"Mobile profile settings"}).click();
+  await page.getByRole("dialog",{name:"Settings"}).getByRole("button",{name:"Sign out",exact:true}).click();
+  await expect(page.getByRole("heading",{name:"Sign in"})).toBeVisible();
 });
 test("session outage never blocks the public form",async({page})=>{
   const {options}=await contract(page,{meStatus:503,loginStatus:503});
