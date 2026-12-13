@@ -203,3 +203,8 @@ Guarded server-rendered login and registration controls until hydration, prevent
 
 ### Local registration preflight recovery
 User screenshots showed failed OPTIONS registration requests. Default development origin compatibility now includes bounded loopback frontend fallback ports, shared by CORS, write-origin and WebSocket checks. Client API resolves the same browser loopback hostname for authentication, messaging, attachments and WebSockets; no wildcard origins or production changes. Added preflight/registration/login and client alias regressions.
+
+### Assignment must-have final review
+- Live website deployed on Vercel and API on Railway; authentication routing fix merged after successful CI run 49112182380.
+- Reviewed all five required categories: onboarding/session persistence, contacts and conversation list, direct real-time messages with receipts/typing/persistence, groups and admin membership, and messaging UX with settings placeholders.
+- Added navigation from in-app notifications, contact presence/last-seen where available, and reset unread-only filtering when opening new chats/groups. No database or transport changes. Regression verification runs in existing CI. Disappearing messages remain optional and deferred.
