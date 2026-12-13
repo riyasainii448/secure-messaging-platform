@@ -34,10 +34,12 @@ test.describe("real-time messaging with isolated database",()=>{
       const result=await page.request.post(`${api}/conversations/${cid}/messages`,{headers:{Origin:process.env.TEST_BASE_URL??"http://localhost:3000"},data:{body,client_message_id:"live-delivery-toast-001"}});
       expect(result.status()).toBe(201);
       await expect(bob.getByText("New message from Alice Example",{exact:true})).toBeVisible();
-      await bob.getByRole("button",{name:"Dismiss notification"}).click();
+      await bob.getByRole("button",{name:"Unread",exact:true}).click();
       const bubble=history(page).locator(".thread-bubble").filter({hasText:body});
       await expect(bubble.getByLabel("Delivered",{exact:true})).toBeVisible();
-      await open(bob,"Alice Example");await bob.bringToFront();
+      await bob.getByRole("button",{name:"Open chat",exact:true}).click();
+      await expect(bob.getByRole("button",{name:"All",exact:true})).toHaveAttribute("aria-pressed","true");
+      await expect(bob.getByText("Messages update live.",{exact:true})).toBeVisible();await bob.bringToFront();
       await expect(history(bob).getByText(body,{exact:true})).toBeVisible();
       await expect(bubble.getByLabel("Read",{exact:true})).toBeVisible();
       await composer(bob).fill("typing now");
@@ -69,6 +71,9 @@ test.describe("real-time messaging with isolated database",()=>{
       await bob.close();
       await expect(page.getByText("Offline",{exact:true})).toBeVisible();
       await expect(page.getByText(/Last seen /)).toBeVisible();
+      await page.getByRole("navigation",{name:"Workspace"}).getByRole("button",{name:"Contacts"}).click();
+      const bobContact=page.getByRole("list",{name:"Your contacts"}).getByRole("listitem").filter({hasText:"Bob Example"});
+      await expect(bobContact.getByText(/Last seen /)).toBeVisible();
     }finally{await context.close()}
   });
   test("reconnect retrieves message missed while disconnected",async({page,browser})=>{

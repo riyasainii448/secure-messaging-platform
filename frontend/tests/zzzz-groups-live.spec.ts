@@ -34,7 +34,10 @@ test.describe("actual group lifecycle",()=>{
     try{
       const bob=await bc.newPage(),charlie=await cc.newPage();
       await login(bob,"bob");await login(charlie,"charlie");
+      await page.getByRole("button",{name:"Unread",exact:true}).click();
       await create(page,"Launch team","Bob Example");
+      await expect(page.getByRole("button",{name:"All",exact:true})).toHaveAttribute("aria-pressed","true");
+      await expect(list(page).getByRole("button",{name:/Launch team/})).toBeVisible();
       await open(bob,"Launch team");
       await bob.getByRole("button",{name:"Group details"}).click();
       await expect(details(bob).getByText("Administrator",{exact:true})).toBeVisible();
